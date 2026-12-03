@@ -7,7 +7,11 @@ var _games: Array[GameDefinition] = [
 		GameDefinition.Availability.PLAYABLE, "res://games/tap_battle/tap_battle.tscn",
 		[GameMode.Kind.LOCAL_TWO_PLAYER]
 	),
-	GameDefinition.new(&"air_hockey", "Air Hockey", "Send the puck past your opponent."),
+	GameDefinition.new(
+		&"air_hockey", "Air Hockey", "Drag your paddle. First to five goals wins.",
+		GameDefinition.Availability.PLAYABLE, "res://games/air_hockey/air_hockey.tscn",
+		[GameMode.Kind.LOCAL_TWO_PLAYER]
+	),
 	GameDefinition.new(
 		&"tic_tac_toe", "Tic Tac Toe", "Take turns lining up three in a row.",
 		GameDefinition.Availability.PLAYABLE, "res://games/tic_tac_toe/tic_tac_toe.tscn",

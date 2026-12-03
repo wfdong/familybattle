@@ -12,6 +12,12 @@
 - Release readiness **PASS**. The user reported 31 of 31 manual acceptance checks passed on physical iPhone and iPad. All 211 automated checks passed. [Manual acceptance record](MANUAL_TEST_PLAN.md#v02-acceptance-record)
 - V0.2 is ready to serve as the baseline for V0.3.
 
+## V0.3 stable checkpoint
+
+- Air Hockey joins the offline local two-player lineup in release 0.3.0.
+- Release readiness **PASS**. All 320 automated checks passed, and all 1,456 physics stress scenarios completed with zero validation failures. The user confirmed 42 of 42 manual acceptance checks on physical iPhone and iPad. [Manual acceptance record](MANUAL_TEST_PLAN.md#v03-acceptance-record)
+- V0.3 is ready to serve as the baseline for V0.4.
+
 ## Future milestones
 
 - Add one local two-player mini-game at a time using the shared registry, session, rules and results.

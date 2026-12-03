@@ -17,6 +17,12 @@ Family Battle gives two people on the same device a short, offline game they can
 - Reaction Battle uses red WAIT for 0.5 seconds, then yellow READY for a random 1.0–4.5 seconds before green TAP. A valid first press scores, an early press gives the opponent a point, and presses within 10 ms of each other draw when both are early or both follow green. A five-second no-response timeout adds no points. Each round resolves once and the match ends at three points. An interruption discards that round and keeps previously earned points.
 - Tic Tac Toe uses a shared square 3 × 3 board with alternating turns. A fresh gesture selects an empty cell. A winning line takes precedence over a draw on the full board. Play Again alternates the starter and keeps current-session wins and draws. Reset Match and the main menu discard those counters. Backgrounding preserves the board and turn and discards the pending gesture.
 
+## V0.3
+
+- Air Hockey joins Tap Battle, Reaction Battle and Tic Tac Toe in offline local two-player mode. Sumo Battle and Fishing Battle remain disabled.
+- Two players drag their own paddles. Each paddle stays fully within its half. The first to five full-puck goals wins. A new match begins with an explicit Start and a mirrored coin-toss serve. Later serves alternate.
+- Pause and backgrounding preserve the rink state and clear drags. Live play resumes after a countdown. A stuck puck resets to a neutral serve with no change in scores.
+
 ## Future scope
 
-Air Hockey, Sumo Battle, Fishing Battle, local computer opponents, Family Mode handicaps, and local tournaments are reserved for future versions.
+Sumo Battle, Fishing Battle, local computer opponents, Family Mode handicaps, and local tournaments are reserved for future versions.

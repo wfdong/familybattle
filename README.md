@@ -1,6 +1,6 @@
 # Family Battle
 
-Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.2.0 includes three local two-player games on one device.
+Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.3.0 includes four local two-player games on one device.
 
 ## Requirements
 
@@ -27,8 +27,9 @@ Choose a game, then **Local Two-Player**.
 | Tap Battle | After a three-second countdown, tap your side for ten seconds. Player 1 is on the bottom and Player 2 is on the top. High score wins. |
 | Reaction Battle | Wait through red and yellow. Tap your side on green. A false start gives the other player a point. Reactions within 10 ms draw, and no response for five seconds times out. Select **Next Round** to continue. First to three points wins. |
 | Tic Tac Toe | Player 1 is red X and Player 2 is blue O. Tap and release an empty cell on your turn. Make three in a row to win. **Play Again** keeps session wins and draws and alternates the starter. **Reset Match** clears these counters. |
+| Air Hockey | Drag your paddle to send the puck completely across the opposing goal line. First to five goals wins. |
 
-On desktop, click the zones or use **A** and **L** for Tap Battle and Reaction Battle. These controls use the physical keys on a US layout and ignore auto-repeat. Use the mouse to click board cells in Tic Tac Toe.
+On desktop, click the zones or use **A** and **L** for Tap Battle and Reaction Battle. These controls use the physical keys on a US layout and ignore auto-repeat. Use the mouse to click board cells in Tic Tac Toe. In Air Hockey, use **WASD** for Player 1, the **arrow keys** for Player 2, or drag either paddle with the mouse.
 
 ## Automated checks
 
@@ -40,13 +41,13 @@ From the repository root:
 
 Set `GODOT_BIN` to override engine discovery. The script imports resources, runs deterministic unit and scene-integration checks, and exits nonzero on a failed check, engine error or missing completion summary. For a standalone startup smoke test, run `godot --headless --path family-battle --quit-after 120`.
 
-## V0.2 release status
+## V0.3 release status
 
-Air Hockey, Sumo Battle and Fishing Battle are **Coming Soon**. Sound and Vibration are saved locally in `user://settings.json`. Vibration depends on the device and OS settings. Desktop vibration is a no-op.
+Sumo Battle and Fishing Battle are **Coming Soon**. Sound and Vibration are saved locally in `user://settings.json`. Vibration depends on the device and OS settings. Desktop vibration is a no-op.
 
-If interrupted, Tap Battle freezes its timer. Reaction Battle discards the current round and offers **Restart Round**. Tic Tac Toe keeps the board and turn until **Resume**. Returning to the main menu or force-quitting ends the session.
+If interrupted, Tap Battle freezes its timer. Reaction Battle discards the current round and offers **Restart Round**. Tic Tac Toe keeps the board and turn until **Resume**. Air Hockey freezes the rink and resumes live play after a short countdown, preserving puck position and velocity. Returning to the main menu or force-quitting ends the session.
 
-Reaction Battle measures the interval between the app issuing the green cue and the input callback. Display and touch sampling limit timing accuracy. The 10 ms rule applies to app timestamps. The V0.2 release checkpoint passed with 211 automated checks and a user-reported 31 of 31 manual acceptance checks on physical iPhone and iPad. App Store distribution and Android deployment remain unverified.
+Reaction Battle measures the interval between the app issuing the green cue and the input callback. Display and touch sampling limit timing accuracy. The 10 ms rule applies to app timestamps. The V0.3 release checkpoint passed with 320 automated checks and 1,456 Air Hockey physics stress scenarios. The user confirmed that all 42 manual acceptance checks passed on physical iPhone and iPad. App Store distribution and Android deployment remain unverified. [V0.3 acceptance record](docs/MANUAL_TEST_PLAN.md#v03-acceptance-record)
 
 - [Architecture and mini-game integration](docs/ARCHITECTURE.md)
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)

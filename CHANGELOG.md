@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+
+### Stable release checkpoint
+
+- Release readiness **PASS**. The user confirmed 42 of 42 manual acceptance checks on physical iPhone and iPad.
+- All 320 automated checks passed on Godot 4.7.2. Headless import, the 120-frame startup smoke test, and repeated navigation and replay passed.
+- All 1,456 deterministic physics stress scenarios completed with zero invalid puck escapes, invalid or duplicate goals, non-finite positions or velocities, puck overspeed violations, invalid poses, or unresolved stalls.
+
+### Changes
+
+- Added offline two-player Air Hockey with first-to-five scoring, mirrored serves, full-puck goal detection, paddle dragging, and desktop keyboard controls.
+- Added a fixed-step swept collision solver with neutral stuck-puck recovery, pause and resume, and shared results and replay.
+- Added Air Hockey rules, input, physics, and scene tests, plus macOS layout captures.
+- Resolved contacts inside the rail tolerance without letting the puck pass through. Goals now require strict pocket clearance, and the drawn pocket fits the fully scored puck.
+- Blocked Resume until the app is active and focused. A mouse motion reporting the left button released now drops stale paddle control.
+- Expanded deterministic stress coverage to 1,456 scenarios, including 256 goal-post grazing cases with both paddles moving.
+
 ## 0.2.0
 
 ### Stable release checkpoint

@@ -15,7 +15,11 @@ Configuration recorded at the 3 December 2026 checkpoint from the Godot project,
 
 ## V0.2 export
 
-The Godot project version and the generated local Xcode marketing and build versions are `0.2.0`. The renderer and target layout follow the V0.1 configuration above. For a fresh export, verify that the Xcode target shows `0.2.0` before building.
+At the V0.2 checkpoint the Godot project and generated local Xcode marketing and build versions were `0.2.0`. The renderer and target layout follow the V0.1 configuration above. For a fresh export, verify that the Xcode target shows `0.2.0` before building.
+
+## V0.3 export
+
+The Godot project and generated local Xcode marketing and build versions are `0.3.0`. For a fresh export, verify that the generated Xcode target shows `0.3.0`. The iPhone/iPad targets and renderer follow the configuration above.
 
 ## Export and run
 
@@ -36,4 +40,6 @@ If installation fails with a storage error, open **Settings → General → iPad
 
 The user reported successful V0.1 installation and testing on physical iPhone and iPad.
 
-For V0.2, the user confirmed physical iPhone and iPad validation and all 31 manual acceptance checks passed. App Store distribution and Android deployment remain unverified. [V0.2 acceptance record](MANUAL_TEST_PLAN.md#v02-acceptance-record)
+For V0.2, the user confirmed physical iPhone and iPad validation and all 31 manual acceptance checks passed. [V0.2 acceptance record](MANUAL_TEST_PLAN.md#v02-acceptance-record)
+
+For V0.3, the user confirmed physical iPhone and iPad validation and all 42 manual acceptance checks passed. App Store distribution and Android deployment remain unverified. [V0.3 acceptance record](MANUAL_TEST_PLAN.md#v03-acceptance-record)

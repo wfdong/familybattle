@@ -63,6 +63,33 @@ Use the build guide to export 0.2.0. Run this section and the Tap Battle checks 
 4. With a game in progress and a finger down, use the app switcher. Return and verify the marks and turn are preserved. Select **Resume**. Verify the old release does not create a mark and a fresh gesture works.
 5. On both devices enable Airplane Mode and play one round of each game. Verify settings, results, replay, sound and supported haptics. Reopen the app and check that feedback settings persist.
 
+## V0.3 acceptance record
+
+| Validation | Result |
+| --- | --- |
+| Version | 0.3.0 |
+| Physical devices | iPhone and iPad, user-reported |
+| Manual acceptance checklist | **PASS**, 42 of 42 checks confirmed by the user |
+| Automated regression suite | **PASS**, 320 of 320 checks on Godot 4.7.2 |
+| Physics stress | **PASS**, 1,456 scenarios with zero validation failures |
+| Headless import and 120-frame startup | **PASS** |
+| Release readiness | **PASS** |
+
+The 42-check result is the user's aggregate report across both device platforms. The independent review also passed graphical macOS validation and repeated navigation and replay for all four games. The procedures below can be reused for future builds.
+
+## V0.3 Air Hockey checks on iPhone and iPad
+
+Export the 0.3.0 project using the [iPhone and iPad build guide](IOS_BUILD_GUIDE.md). Install through Xcode on a narrow or standard iPhone and on an iPad. Record device model, OS version and result for each item.
+
+1. On both devices open **Air Hockey → Local Two-Player**. Check portrait orientation, safe areas, round paddles and puck, visible goals, and upright controls. From opposite sides, confirm each player can read their own score. Select **Start** and verify that both paddles and puck start symmetrically and that the puck moves after the three-second countdown.
+2. Tap near the edge of each paddle and confirm it highlights without jumping. Drag both at once. Cross the centre with one finger, then place a second finger in that half. Verify the original paddle stays in its half, the extra finger cannot acquire it, and lifting the original finger stops movement. Lift and press again to take control.
+3. Hit the puck at a side rail, into a corner, and near each post at speed. Verify solid surfaces rebound the puck and a post touch alone adds no point. Score through each opening and verify that only the opposing player gets one point after the puck clears the line. Check that the entire puck fits inside the drawn goal after scoring, then verify the reset, two-second countdown, and alternating serves.
+4. Press **Pause** during play and compare the puck and paddles before and after waiting. Select **Resume** and check that the puck moves from the same place and direction after the countdown. Repeat by switching apps during countdown, live play, and goal feedback. Check that Resume is available once the app is active and focused, that no hidden point was awarded, and that old finger motion stays cleared.
+5. Let the puck slow or pin it gently against a wall. Check that a persistent stall produces a neutral reset, with no change in points. Reach five points, verify the shared results, then choose **Play Again** and check that scores and positions reset. Exit to the menu and repeat with the other three games.
+6. Enable Airplane Mode and repeat a short match. Toggle Sound and Vibration separately in Settings, and check collision and goal audio and supported goal haptics. On iPad, verify that the rink stays centred and the puck and paddles remain circular in portrait.
+
+The desktop checks use mouse and keyboard, and the headless checks use synthetic touch events. They leave physical multi-touch, actual device insets, and device audio/haptics for this checklist.
+
 ## Desktop layout captures
 
 The screenshots show Godot running the game on macOS with desktop test inputs. The narrow phone, standard phone, and iPad-shaped windows use simulated safe-area margins. These captures show visual layout and do not certify mobile behavior.
@@ -71,3 +98,11 @@ The screenshots show Godot running the game on macOS with desktop test inputs. T
 - [Reaction Battle red WAIT](screenshots/v0.2/02-reaction-wait-phone.png), [green TAP](screenshots/v0.2/03-reaction-go-phone.png), [round result](screenshots/v0.2/04-reaction-round-result-phone.png), [match result](screenshots/v0.2/05-reaction-match-result-phone.png), [narrow phone layout](screenshots/v0.2/11-reaction-narrow-phone.png), and [iPad-shaped layout](screenshots/v0.2/12-reaction-ipad.png)
 - [Tic Tac Toe active board](screenshots/v0.2/06-tic-tac-toe-phone.png) and [winning result](screenshots/v0.2/07-tic-tac-toe-win-phone.png)
 - [Narrow phone board](screenshots/v0.2/08-tic-tac-toe-narrow-phone.png), [iPad-shaped board](screenshots/v0.2/09-tic-tac-toe-ipad.png), and [iPad-shaped main menu](screenshots/v0.2/10-main-menu-ipad.png)
+
+## Air Hockey desktop layout captures
+
+Captured from the running macOS build using mouse and keyboard input. The layout probe used simulated device insets and seeded goal shots to exercise the complete scoring and replay flow.
+
+- [Main menu](screenshots/v0.3/01-main-menu.png), [ready screen](screenshots/v0.3/02-ready.png), and [active gameplay](screenshots/v0.3/03-active-game.png)
+- [Goal feedback](screenshots/v0.3/04-goal.png), [pause screen](screenshots/v0.3/05-pause.png), [next serve](screenshots/v0.3/06-next-serve.png), and [match result](screenshots/v0.3/10-match-result.png)
+- [Narrow iPhone layout](screenshots/v0.3/07-narrow-iphone.png), [iPad layout](screenshots/v0.3/08-ipad.png), and [taller tablet layout](screenshots/v0.3/09-tall-tablet.png)

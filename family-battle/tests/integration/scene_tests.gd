@@ -16,12 +16,11 @@ static func run(tree: SceneTree, check: Callable) -> void:
 	for game in playable:
 		if ResourceLoader.exists(game.scene_path) and game.supported_modes == [GameMode.Kind.LOCAL_TWO_PLAYER]:
 			playable_ids.append(game.id)
-	check.call("Registry contains six distinct games and exactly three playable local games",
-		games.size() == 6 and ids.size() == 6 and playable.size() == 3
-		and playable_ids == [&"tap_battle", &"tic_tac_toe", &"reaction_battle"])
+	check.call("Registry contains six distinct games and exactly four playable local games",
+		games.size() == 6 and ids.size() == 6 and playable.size() == 4
+		and playable_ids == [&"tap_battle", &"air_hockey", &"tic_tac_toe", &"reaction_battle"])
 	var tap_battle := AppState.registry.find(&"tap_battle")
 	check.call("Router rejects missing and Coming Soon entries", SceneRouter.show_modes(&"missing") == ERR_UNAVAILABLE
-		and SceneRouter.show_modes(&"air_hockey") == ERR_UNAVAILABLE
 		and SceneRouter.show_modes(&"sumo_battle") == ERR_UNAVAILABLE
 		and SceneRouter.show_modes(&"fishing_battle") == ERR_UNAVAILABLE)
 

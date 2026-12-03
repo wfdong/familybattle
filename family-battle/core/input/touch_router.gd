@@ -8,7 +8,7 @@ const KEY_ONE_CONTACT := -2
 const KEY_TWO_CONTACT := -3
 
 # Keep every origin until release, including contacts that did not score.
-# Only scoring contacts hold a player slot.
+# Only accepted contacts hold a player slot.
 var _contacts: Dictionary[int, GameSession.Player] = {}
 var _player_contacts: Dictionary[GameSession.Player, int] = {}
 
@@ -20,7 +20,7 @@ func route(
 		return Player.NONE
 	if event is InputEventScreenTouch:
 		if event.canceled or not event.pressed:
-			_release(event.index)
+			release(event.index)
 			return Player.NONE
 		return _press(
 			event.index, _player_at(event.position, player_one, player_two), accept_new_presses
@@ -30,7 +30,7 @@ func route(
 		return Player.NONE
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.canceled or not event.pressed:
-			_release(MOUSE_CONTACT)
+			release(MOUSE_CONTACT)
 			return Player.NONE
 		return _press(
 			MOUSE_CONTACT, _player_at(event.position, player_one, player_two), accept_new_presses
@@ -49,6 +49,13 @@ func owner_of(contact: int) -> GameSession.Player:
 	return _contacts.get(contact, Player.NONE)
 
 
+func controller_of(contact: int) -> GameSession.Player:
+	var player := owner_of(contact)
+	if _player_contacts.has(player) and _player_contacts[player] == contact:
+		return player
+	return Player.NONE
+
+
 func clear() -> void:
 	_contacts.clear()
 	_player_contacts.clear()
@@ -58,7 +65,7 @@ func _route_key(
 	event: InputEventKey, contact: int, player: GameSession.Player, accept_new_presses: bool
 ) -> GameSession.Player:
 	if not event.pressed:
-		_release(contact)
+		release(contact)
 		return Player.NONE
 	return _press(contact, player, accept_new_presses)
 
@@ -73,7 +80,7 @@ func _press(contact: int, player: GameSession.Player, accept_new_presses: bool) 
 	return player
 
 
-func _release(contact: int) -> void:
+func release(contact: int) -> void:
 	var owner := owner_of(contact)
 	_contacts.erase(contact)
 	if _player_contacts.has(owner) and _player_contacts[owner] == contact:
