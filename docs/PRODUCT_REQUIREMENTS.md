@@ -23,6 +23,13 @@ Family Battle gives two people on the same device a short, offline game they can
 - Two players drag their own paddles. Each paddle stays fully within its half. The first to five full-puck goals wins. A new match begins with an explicit Start and a mirrored coin-toss serve. Later serves alternate.
 - Pause and backgrounding preserve the rink state and clear drags. Live play resumes after a countdown. A stuck puck resets to a neutral serve with no change in scores.
 
+## V0.4
+
+- All six games are available in offline local two-player mode. Other modes remain unavailable.
+- Sumo Battle gives each player a joystick and an identical circular fighter. Players can move anywhere in the ring. A centre strictly beyond the shared boundary gives the other player one round win. A same-step double exit or a 30-second timeout draws the round. The ring shrinks smoothly from 10 to 30 active seconds. First to three wins takes the match.
+- Fishing Battle gives each player a separate pond and a shared 45-second match clock. Cast, wait for the bite cue and make a fresh press while the window is open. Each player's nth attempt has the same fish, wait and window. The highest total wins and equal scores draw. Results include both catch counts and best catches.
+- Both games require explicit Start and explicit Resume. Backgrounding or focus loss freezes play and clears controls. Fishing preserves waiting and feedback and consumes an interrupted bite as a miss on Resume.
+
 ## Future scope
 
-Sumo Battle, Fishing Battle, local computer opponents, Family Mode handicaps, and local tournaments are reserved for future versions.
+Local computer opponents, Family Mode handicaps, and local tournaments are reserved for future versions.

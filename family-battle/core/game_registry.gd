@@ -22,8 +22,16 @@ var _games: Array[GameDefinition] = [
 		GameDefinition.Availability.PLAYABLE, "res://games/reaction_battle/reaction_battle.tscn",
 		[GameMode.Kind.LOCAL_TWO_PLAYER]
 	),
-	GameDefinition.new(&"sumo_battle", "Sumo Battle", "Hold your ground in the ring."),
-	GameDefinition.new(&"fishing_battle", "Fishing Battle", "See who reels in the bigger catch."),
+	GameDefinition.new(
+		&"sumo_battle", "Sumo Battle", "Push your rival out of the shrinking ring.",
+		GameDefinition.Availability.PLAYABLE, "res://games/sumo_battle/sumo_battle.tscn",
+		[GameMode.Kind.LOCAL_TWO_PLAYER]
+	),
+	GameDefinition.new(
+		&"fishing_battle", "Fishing Battle", "Watch for bites and reel in the biggest catch.",
+		GameDefinition.Availability.PLAYABLE, "res://games/fishing_battle/fishing_battle.tscn",
+		[GameMode.Kind.LOCAL_TWO_PLAYER]
+	),
 ]
 
 

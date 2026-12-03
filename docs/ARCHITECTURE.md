@@ -8,7 +8,7 @@ The repository keeps the existing `family-battle/` Godot project in place. Proje
 | `core/input/touch_router.gd` | Touch origin, contact ownership and desktop input translation |
 | `autoload/` | In-memory app state, validated scene changes, settings and feedback |
 | `scenes/` | Main menu, mode selection, settings, results and shared layouts |
-| `games/` | Four independent game scenes, their input and presentation, and deterministic rules |
+| `games/` | Six independent game scenes, their input and presentation, and deterministic rules |
 | `assets/` | App icon and the shared Godot theme. Other game icons and tones are generated in code. |
 | `tests/`, `scripts/` | Headless checks and the executable test entry point |
 
@@ -72,3 +72,46 @@ SettingsManager loads `user://settings.json`. Booleans default to enabled if abs
 3. Set the registry entry’s implemented modes, availability and scene path together. Add any new supported mode to mode selection when it has a working game scene.
 4. Finish the round by handing a GameResult to SceneRouter. Use a result snapshot when the result page needs game-specific presentation. Preserve the session on replay only when the game needs counters across completed boards.
 5. Cover rules, input cleanup, focus interruptions and the scene flow. Check the actual controls and safe areas on both phone and tablet.
+
+## Sumo Battle
+
+`SumoRules` owns round and match states. `SumoInput` uses the shared touch router for one pointer owner per region and keeps keyboard ownership separate. The first accepted input source for a player keeps control until released. Extra fingers are tracked without ownership or promotion. Moving a pointer across the centre does not transfer it. The joystick starts at the contact location within its strip, applies a radial dead zone, and caps the normalised analog vector at full travel. The game uses Godot's existing input accumulation setting because the latest drag position is the movement target.
+
+`SumoPhysics` is a two-circle equal-mass solver. It advances in 120 Hz steps from the scene's Godot physics callback, with the global physics rate unchanged. It integrates bounded acceleration or braking, corrects overlap equally about the midpoint, and calls Godot's segment-circle query in relative space to find the first contact. An equal and opposite normal impulse shares contact momentum. The restitution is low and each velocity is constrained to the speed cap with a common normal speed when clamping would put the pair back into compression. The circular ring is a scoring boundary, so fighters can leave it. `SumoRules` evaluates both centres against the same radius after each step and before the timeout check. Both centres beyond that radius in the same step draw.
+
+| Tuning | Value |
+| --- | --- |
+| Ring and minimum radius | 285 and 156.75 units |
+| Fighter radius and starting positions | 49 units, centre Y ±130 units |
+| Max speed, acceleration, and brake | 380 units/s, 1,440 and 880 units/s² |
+| Restitution | 0.12 |
+| Joystick travel and dead zone | 72 control units and 16% |
+| Active time and shrink | 30 seconds at 120 Hz, smoothstep from 10 to 30 seconds |
+| Ready countdown, round feedback, next countdown | 3 s, 1 s, 2 s |
+| Match win | Three points |
+
+`SumoArena` draws the ring from the rules radius with uniform scaling. Sumo consumes the elapsed time delivered by Godot’s physics callbacks in fixed steps. A pause preserves any partial step without adding paused time. The engine can still limit delivered physics time under a severe stall. Ring-out checks use scalar squared distances against the same radius used by the renderer, including during shrinking. Pause holds positions, velocities, remaining ticks, scores and shrink radius, and releases controls.
+
+## Fishing Battle
+
+`FishingRules` owns the shared countdown, 45-second active clock, paused state and result. Each `FishingPlayer` independently advances from CAST to WAIT, BITE and FEEDBACK. Each accepted cast consumes exactly one opportunity, including early, late or interrupted attempts. Each player starts a separate random generator with the same match seed. Every cast consumes one fish roll and one delay roll, so the nth opportunities match even when actions occur at different times. The scene injects its clock and match-seed source for deterministic tests.
+
+The three-second countdown precedes active time. Scoring uses integer microseconds on a monotonic clock and accepts a fresh press at or after bite onset and strictly before the bite deadline and the 45-second cutoff. Large deltas advance through pre-existing deadlines. An unfinished opportunity at match cutoff awards no points and only counts as a miss if its expiry was strictly before cutoff. Timing represents engine callback timestamps. The actual sight and input latency also depends on display, event delivery and hardware. Waits range from 0.8–2.5 s inclusive and feedback lasts 0.5 s.
+
+| Fish | Points | Window (s) | Weight |
+| --- | ---: | ---: | ---: |
+| Redfin | 50 | 1.80 | 35% |
+| Rainbow Trout | 100 | 1.30 | 30% |
+| Snapper | 150 | 1.00 | 20% |
+| Murray Cod | 200 | 0.80 | 12% |
+| Golden Fish | 300 | 0.65 | 3% |
+
+The names and values describe gameplay. The Golden Fish is fictional. The pond, bobber motion and bite text are the primary cues. Both players share the same bite sound and supported haptic cue. Less urgent sounds yield while a bite is active. The left mouse button and A/L use the shared press router. Native mouse motion reporting the left button up also clears mouse ownership. Input that advances the clock to cutoff leaves the match finished with no new owner. The scene adds both players' catch statistics to the shared Results.
+
+## V0.4 lifecycle and verification
+
+`DuelScreen` extends SafeScreen, gates explicit Start and Resume on both app activity and focus, and guards delayed Results navigation after the game scene exits. Both games clear ownership when interrupted. Fishing's queued waiting and feedback time resumes from the saved active timestamp. A bite already open at interruption consumes one miss on Resume and starts normal feedback without awarding points or rerolling the opportunity. Settling deadlines as the game pauses remains silent.
+
+Sumo's stress test exercises `SumoPhysics` and `SumoRules` directly using seeded collision, direction, boundary and interruption scenarios. Each scenario includes a reflected, player-swapped counterpart and checks pose symmetry to 0.035 units and velocity symmetry to 0.025 units/s. Collision steps are reported separately from scenario counts. Scene integration also moves both fighters through Godot's actual physics callback and drives Fishing through real viewport input with an injected clock. The replay and navigation tests validate scene lifetimes, resize connections, and preservation of global input accumulation.
+
+The independent review added 360 seeded near-tangent approaches, covering expected contacts and misses around the full circle, with equal capped and unequal sub-cap speeds. This sweep compares both copies against a geometric contact expectation, checks total kinetic energy, and checks reflected and swapped poses. The original 1,200 scenarios also compare the credited player and double-exit outcome against an independent distance calculation.

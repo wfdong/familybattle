@@ -106,3 +106,46 @@ Captured from the running macOS build using mouse and keyboard input. The layout
 - [Main menu](screenshots/v0.3/01-main-menu.png), [ready screen](screenshots/v0.3/02-ready.png), and [active gameplay](screenshots/v0.3/03-active-game.png)
 - [Goal feedback](screenshots/v0.3/04-goal.png), [pause screen](screenshots/v0.3/05-pause.png), [next serve](screenshots/v0.3/06-next-serve.png), and [match result](screenshots/v0.3/10-match-result.png)
 - [Narrow iPhone layout](screenshots/v0.3/07-narrow-iphone.png), [iPad layout](screenshots/v0.3/08-ipad.png), and [taller tablet layout](screenshots/v0.3/09-tall-tablet.png)
+
+## V0.4 acceptance record
+
+| Check | Result |
+| --- | --- |
+| Engine and build | Godot 4.7.2 stable, Family Battle 0.4.0 |
+| Regression | 461 passed, 0 failed, including the 320-check V0.3 baseline. The independent review added 17 checks to the 444-check V0.4 implementation suite. |
+| Air Hockey stress | 1,456 deterministic scenarios, zero validation failures |
+| Sumo stress | 1,560 seeded mirrored scenarios, zero validation failures across 1,200 original scenarios and 360 near-tangent approaches |
+| Headless checks | Import and 120-frame main menu startup passed at the release checkpoint |
+| macOS graphical checks | Both games launched from the six-game menu, accepted desktop input, reached Results and replayed. Simulated narrow and standard phone, iPad and tall-tablet layouts fit. The review checked both player orientations, symmetric control rectangles, keyboard and mouse actions, and silence when Fishing is interrupted at bite onset. |
+| Physical iPhone and iPad | **PASS**, 55 of 55 items on the user-facing manual checklist, as reported by the user |
+| Release readiness | **PASS** |
+
+The physical-device result is the user's aggregate report across iPhone and iPad. The procedures below are the repository's reusable test plan. Device models, OS versions and per-device logs were not supplied.
+
+The native Godot captures use viewport sizes of 320 × 568, 390 × 844, 690 × 920 and 680 × 980 with simulated safe-area insets. The graphical run used the real Sumo countdown and physics callbacks, then directed ring-out positions and shrink time for reproducible captures. Fishing used the production scene with an injected clock and seed. [macOS captures](screenshots/v0.4/)
+
+## V0.4 iPhone and iPad acceptance
+
+Export and install version 0.4.0 using Xcode's Debug scheme and the [iPhone and iPad build guide](IOS_BUILD_GUIDE.md#v04-export). Run every item on a physical iPhone and a physical iPad in portrait. Record the model, OS version, build, item result and notes for each. Use two people for simultaneous input. Repeat the layout checks on a narrow iPhone if one is available.
+
+| ID | Procedure and expected result |
+| --- | --- |
+| 01 | Enable Airplane Mode, force-quit and relaunch. Open Local Two-Player for each of the six games. Play a round or make a valid move, then return to the menu. |
+| 02 | Open Sumo Battle. Read both score banners from their respective ends. Confirm Start, instructions, Pause and joysticks fit between the system insets, and both the ring and fighters are circular. |
+| 03 | Hold both joysticks before Start countdown ends. Confirm the fighters stay still. Release both fingers, then drag both joysticks. Confirm each moves only its own fighter. |
+| 04 | Move one finger a small amount and then farther. Confirm the fighter accelerates and moves faster. Add a second finger on the same strip, drag across centre, release the owner while keeping the second finger down, and confirm no speed gain, transfer or navigation. Lift and press again to regain control. |
+| 05 | Have players push toward each other and swap sides and roles. Confirm similar response, sustained forward pressure against an idle rival, no visible overlap or passes through each other, and slowing after release. |
+| 06 | Stay stationary. Confirm the ring holds for 10 active seconds, then shrinks smoothly and a stationary round draws at 30 seconds. In another round push a centre beyond the ring and confirm one point and a two-second next countdown after feedback. |
+| 07 | Pause during countdown, mid-push during shrinking, and during round feedback. Confirm pose, timer, radius and score stay fixed. Use Home or app switching during a push, then reopen. Confirm active play needs Resume and previous touches cannot control either fighter. |
+| 08 | Reach three Sumo points. Confirm no further round starts, Results show the score, and Play Again resets points and positions. Repeat replay and menu navigation rapidly. |
+| 09 | Open Fishing Battle. Read each pond from its player's end. Confirm timer, top and bottom labels, action targets and Pause fit within the insets. |
+| 10 | Start, hold a finger from countdown, and drag. Confirm neither holding nor dragging casts. Release and cast simultaneously with one fresh press per pond. Verify both show WAIT and then the visual bite cue. |
+| 11 | Hold one cast finger down, and add another finger in that same pond. Confirm neither reels. Release the owner and use a fresh touch at the bite while the other player fishes independently. Confirm a valid catch changes only that player's score. |
+| 12 | Reel early on one side, let the other fish escape, then cast again on each side. Confirm early and escape feedback, no points for either miss, and the next cast works after feedback. Catch several fish and compare labels, illustrations and point values. |
+| 13 | Use Home or the app switcher during the countdown, during WAIT, at a visible bite, and during feedback in separate matches. Confirm the clock needs explicit Resume, WAIT and feedback preserve their remaining time, and the interrupted bite counts once as a miss. Confirm there is no new bite sound or vibration when the app pauses. Confirm stale touches never reel. |
+| 14 | Let a bite span the end of the 45-second match and press after time expires. Check that scores stay fixed. Confirm high-score and draw results, catch and miss counts, best catch, and the empty state for a player with no catch. |
+| 15 | Tap Play Again repeatedly. Confirm a fresh zero-score match, and return to the menu. Reopen Air Hockey and Tic Tac Toe and verify their drag and tap input still works. |
+| 16 | Test Sound and Vibration both on and off. Confirm bite text and motion work with settings off, and equivalent bites use the same audible feedback with Sound on. Record OS support and device settings before evaluating haptics. |
+| 17 | Background, force-quit and reopen with Airplane Mode still active. Confirm settings persist, the menu loads, and both new games start. |
+
+Synthetic touch and desktop captures verify viewport wiring and layout. Device-specific touch delivery, actual safe areas, haptics and cue latency require these hardware checks.

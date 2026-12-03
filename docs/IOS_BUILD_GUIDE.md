@@ -19,7 +19,13 @@ At the V0.2 checkpoint the Godot project and generated local Xcode marketing and
 
 ## V0.3 export
 
-The Godot project and generated local Xcode marketing and build versions are `0.3.0`. For a fresh export, verify that the generated Xcode target shows `0.3.0`. The iPhone/iPad targets and renderer follow the configuration above.
+At the V0.3 checkpoint the Godot and generated Xcode marketing and build versions were `0.3.0`.
+
+## V0.4 export
+
+Export a fresh Xcode project from Godot 4.7.2 using the iOS preset. Its blank version overrides inherit `0.4.0` from `project.godot`. In Xcode, verify the target’s marketing and build versions before installing. The iPhone and iPad targets and renderer follow the configuration above. Keep local Xcode exports and signing material outside tracked files. [V0.4 acceptance plan](MANUAL_TEST_PLAN.md#v04-iphone-and-ipad-acceptance)
+
+At the V0.4 checkpoint, the local export's Debug and Release configurations both used `0.4.0` for the marketing and build versions.
 
 ## Export and run
 
@@ -43,3 +49,5 @@ The user reported successful V0.1 installation and testing on physical iPhone an
 For V0.2, the user confirmed physical iPhone and iPad validation and all 31 manual acceptance checks passed. [V0.2 acceptance record](MANUAL_TEST_PLAN.md#v02-acceptance-record)
 
 For V0.3, the user confirmed physical iPhone and iPad validation and all 42 manual acceptance checks passed. App Store distribution and Android deployment remain unverified. [V0.3 acceptance record](MANUAL_TEST_PLAN.md#v03-acceptance-record)
+
+For V0.4, the user reported passing all 55 items on the user-facing manual checklist across physical iPhone and iPad testing. [V0.4 acceptance record](MANUAL_TEST_PLAN.md#v04-acceptance-record)

@@ -18,6 +18,12 @@
 - Release readiness **PASS**. All 320 automated checks passed, and all 1,456 physics stress scenarios completed with zero validation failures. The user confirmed 42 of 42 manual acceptance checks on physical iPhone and iPad. [Manual acceptance record](MANUAL_TEST_PLAN.md#v03-acceptance-record)
 - V0.3 is ready to serve as the baseline for V0.4.
 
+## V0.4 stable checkpoint
+
+- Sumo Battle and Fishing Battle bring the offline local two-player lineup to six games.
+- Release readiness **PASS**. The user reported 55 of 55 manual acceptance items passed across physical iPhone and iPad testing. The checkpoint passed all 461 automated checks and both physics stress suites. [V0.4 acceptance record](MANUAL_TEST_PLAN.md#v04-acceptance-record)
+- V0.4 is ready to serve as the baseline for V0.5.
+
 ## Future milestones
 
 - Add one local two-player mini-game at a time using the shared registry, session, rules and results.

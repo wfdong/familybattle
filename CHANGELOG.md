@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+### Stable release checkpoint
+
+- Release readiness **PASS**. The user reported 55 of 55 manual acceptance items passed across physical iPhone and iPad testing.
+- Godot 4.7.2 headless import and 120-frame startup passed. All 461 automated checks passed, including the 320-check V0.3 baseline. The Sumo and Air Hockey production solvers passed 1,560 and 1,456 deterministic scenarios respectively, with zero validation failures. The independent review also passed native macOS graphical validation. [V0.4 acceptance record](docs/MANUAL_TEST_PLAN.md#v04-acceptance-record)
+
+### Changes
+
+- Added Sumo Battle with simultaneous joysticks, a fixed-step equal-mass solver, symmetric centre-based ring-outs and a shrinking arena. First to three round wins takes the match.
+- Added Fishing Battle with two independent ponds, five fish, seed-matched opportunities and a 45-second timer. Results show catches, misses and the best fish for each player.
+- Both games use the existing offline local mode, settings, theme, navigation and Results. Added desktop controls, lifecycle coverage, production-solver stress coverage and macOS layout captures.
+- The independent review fixed Sumo’s dropped frame time and oblique ring-out rounding, and Fishing’s lost mouse ownership, post-cutoff ownership and interruption cues.
+
 ## 0.3.0
 
 ### Stable release checkpoint

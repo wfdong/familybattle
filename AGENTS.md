@@ -4,13 +4,13 @@
 
 Family Battle is BITCRAFT LABS’ lightweight mini-game collection for families, children, friends and adults. Two people can play together on a shared phone or tablet. Prioritize iPhone and iPad and keep the design portable to Android.
 
-V0.3 includes local two-player Tap Battle, Reaction Battle, Tic Tac Toe and Air Hockey. Sumo Battle and Fishing Battle stay Coming Soon. Implement future games and modes only when requested.
+V0.4 includes local two-player Tap Battle, Reaction Battle, Tic Tac Toe, Air Hockey, Sumo Battle and Fishing Battle. Implement future games and modes only when requested.
 
 ## Code and architecture
 
 - Open `family-battle/project.godot` in Godot 4.7 stable. Use statically typed GDScript where practical, 2D, the Compatibility renderer and a 720 × 1280 portrait reference viewport.
 - Put independent mini-game scenes and rules under `family-battle/games/<game_id>/`. Keep timing and scoring rules deterministic and independent of scenes, input events and wall-clock APIs.
-- Keep Air Hockey physics local to the rink. Preserve the global physics rate and use the same rink geometry for collision, input, and drawing.
+- Keep Air Hockey physics local to the rink and Sumo physics local to the ring. Preserve the global physics rate. Share geometry between gameplay and drawing.
 - Use the shared registry, session, result, SafeScreen and SceneRouter. Verify the registry marks a game playable only when it has a scene and supports the selected mode.
 - Keep persistent settings on the device with Godot-native storage and safe defaults for missing, damaged or invalid values. Keep gameplay offline. Avoid servers, authentication, tracking, ads, paid assets and external runtime dependencies.
 - Use original geometric art, simple labels, high contrast, large controls and safe-area insets. Distinguish players with names and positions as well as colour. Keep the shared HUD upright and face the upper player's private labels toward that player.

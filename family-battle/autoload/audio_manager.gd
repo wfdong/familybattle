@@ -1,6 +1,6 @@
 extends Node
 
-enum Cue { COUNTDOWN, START, FINISH, PUCK_WALL, PUCK_PADDLE, GOAL }
+enum Cue { COUNTDOWN, START, FINISH, PUCK_WALL, PUCK_PADDLE, GOAL, CAST, BITE, MISS }
 
 const SAMPLE_RATE := 22050
 
@@ -20,6 +20,9 @@ func _ready() -> void:
 		_make_tone([280.0], 0.036),
 		_make_tone([385.0], 0.053),
 		_make_tone([523.25, 698.46], 0.106),
+		_make_tone([285.0], 0.075),
+		_make_tone([775.0, 975.0], 0.064),
+		_make_tone([310.0, 235.0], 0.068),
 	]
 
 
