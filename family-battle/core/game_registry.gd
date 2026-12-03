@@ -8,8 +8,16 @@ var _games: Array[GameDefinition] = [
 		[GameMode.Kind.LOCAL_TWO_PLAYER]
 	),
 	GameDefinition.new(&"air_hockey", "Air Hockey", "Send the puck past your opponent."),
-	GameDefinition.new(&"tic_tac_toe", "Tic Tac Toe", "Line up three in a row."),
-	GameDefinition.new(&"reaction_battle", "Reaction Battle", "See who reacts first."),
+	GameDefinition.new(
+		&"tic_tac_toe", "Tic Tac Toe", "Take turns lining up three in a row.",
+		GameDefinition.Availability.PLAYABLE, "res://games/tic_tac_toe/tic_tac_toe.tscn",
+		[GameMode.Kind.LOCAL_TWO_PLAYER], true
+	),
+	GameDefinition.new(
+		&"reaction_battle", "Reaction Battle", "Wait for green. First to three points wins.",
+		GameDefinition.Availability.PLAYABLE, "res://games/reaction_battle/reaction_battle.tscn",
+		[GameMode.Kind.LOCAL_TWO_PLAYER]
+	),
 	GameDefinition.new(&"sumo_battle", "Sumo Battle", "Hold your ground in the ring."),
 	GameDefinition.new(&"fishing_battle", "Fishing Battle", "See who reels in the bigger catch."),
 ]

@@ -5,6 +5,7 @@ enum Winner { DRAW, PLAYER_ONE, PLAYER_TWO }
 
 var player_one_score: int
 var player_two_score: int
+var detail := ""
 var winner: Winner:
 	get:
 		if player_one_score == player_two_score:

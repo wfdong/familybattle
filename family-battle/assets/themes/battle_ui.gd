@@ -83,3 +83,25 @@ static func inset(parent: Control, horizontal: int, vertical: int) -> MarginCont
 	margin.add_theme_constant_override("margin_bottom", vertical)
 	parent.add_child(margin)
 	return margin
+
+
+static func face_opponent(labels: Control) -> Control:
+	# The wrapper keeps a parent Container from resetting the label rotation.
+	var frame := Control.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(labels)
+	labels.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	labels.rotation = PI
+	labels.resized.connect(func() -> void: labels.pivot_offset = labels.size * 0.5)
+	labels.minimum_size_changed.connect(func() -> void:
+		frame.custom_minimum_size = labels.get_combined_minimum_size()
+	)
+	frame.custom_minimum_size = labels.get_combined_minimum_size()
+	labels.pivot_offset = labels.size * 0.5
+	return frame
+
+
+static func series_caption(session: GameSession) -> String:
+	return "Player 1  %d    ·    Draws  %d    ·    Player 2  %d" % [
+		session.player_one_wins, session.draws, session.player_two_wins,
+	]

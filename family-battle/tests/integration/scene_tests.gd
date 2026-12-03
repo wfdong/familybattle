@@ -12,12 +12,18 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		ids[game.id] = true
 		if game.availability == GameDefinition.Availability.PLAYABLE:
 			playable.append(game)
-	check.call("Registry contains six distinct games with only Tap Battle playable", games.size() == 6
-		and ids.size() == 6 and playable.size() == 1 and playable[0].id == &"tap_battle"
-		and ResourceLoader.exists(playable[0].scene_path)
-		and playable[0].supported_modes == [GameMode.Kind.LOCAL_TWO_PLAYER])
+	var playable_ids: Array[StringName] = []
+	for game in playable:
+		if ResourceLoader.exists(game.scene_path) and game.supported_modes == [GameMode.Kind.LOCAL_TWO_PLAYER]:
+			playable_ids.append(game.id)
+	check.call("Registry contains six distinct games and exactly three playable local games",
+		games.size() == 6 and ids.size() == 6 and playable.size() == 3
+		and playable_ids == [&"tap_battle", &"tic_tac_toe", &"reaction_battle"])
+	var tap_battle := AppState.registry.find(&"tap_battle")
 	check.call("Router rejects missing and Coming Soon entries", SceneRouter.show_modes(&"missing") == ERR_UNAVAILABLE
-		and SceneRouter.show_modes(&"air_hockey") == ERR_UNAVAILABLE)
+		and SceneRouter.show_modes(&"air_hockey") == ERR_UNAVAILABLE
+		and SceneRouter.show_modes(&"sumo_battle") == ERR_UNAVAILABLE
+		and SceneRouter.show_modes(&"fishing_battle") == ERR_UNAVAILABLE)
 
 	var opened := SceneRouter.show_main_menu() == OK
 	check.call("Main menu scene loads", opened)
@@ -37,7 +43,7 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		return
 	if not await _press_and_open(tree, &"tap_battle", SceneRouter.MODES, check):
 		return
-	if not await _press_and_open(tree, &"LocalTwoPlayer", playable[0].scene_path, check):
+	if not await _press_and_open(tree, &"LocalTwoPlayer", tap_battle.scene_path, check):
 		return
 
 	var battle := tree.current_scene as TapBattle
@@ -91,7 +97,7 @@ static func run(tree: SceneTree, check: Callable) -> void:
 	check.call("Results receives both final scores and the winner", tree.current_scene.scene_file_path == SceneRouter.RESULTS
 		and AppState.result.player_one_score == 2 and AppState.result.player_two_score == 1
 		and AppState.result.winner == GameResult.Winner.PLAYER_ONE)
-	if not await _press_and_open(tree, &"PlayAgain", playable[0].scene_path, check):
+	if not await _press_and_open(tree, &"PlayAgain", tap_battle.scene_path, check):
 		return
 	battle = tree.current_scene as TapBattle
 	check.call("Replay starts a fresh ready round", battle.rules.state == State.READY

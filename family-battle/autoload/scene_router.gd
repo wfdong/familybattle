@@ -31,30 +31,37 @@ func show_settings() -> Error:
 
 
 func start_game(mode: GameMode.Kind) -> Error:
+	return _launch_game(mode, null)
+
+
+func _launch_game(mode: GameMode.Kind, continuing: GameSession) -> Error:
 	var game := AppState.selected_game
 	if game == null or not game.supports(mode):
 		return ERR_UNAVAILABLE
 	var error := _change_scene(game.scene_path)
 	if error == OK:
 		AudioManager.stop()
-		AppState.session = GameSession.new(game.id, mode)
+		AppState.session = continuing if continuing != null else GameSession.new(game.id, mode)
 		AppState.result = null
 	return error
 
 
 func show_results(result: GameResult) -> Error:
-	if AppState.session == null or result == null:
+	if AppState.session == null or AppState.result != null or result == null:
 		return ERR_UNAVAILABLE
 	var error := _change_scene(RESULTS)
 	if error == OK:
 		AppState.result = result
+		if AppState.selected_game.keep_session_on_replay:
+			AppState.session.record_result(result)
 	return error
 
 
 func play_again() -> Error:
 	if AppState.session == null or AppState.result == null:
 		return ERR_UNAVAILABLE
-	return start_game(AppState.session.mode)
+	var continuing := AppState.session if AppState.selected_game.keep_session_on_replay else null
+	return _launch_game(AppState.session.mode, continuing)
 
 
 func _change_scene(path: String) -> Error:

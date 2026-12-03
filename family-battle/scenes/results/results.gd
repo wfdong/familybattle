@@ -15,14 +15,32 @@ func _ready() -> void:
 			headline = "Player 2 wins!"
 	add_heading(headline, AppState.selected_game.display_name)
 
-	var scores := HBoxContainer.new()
-	scores.add_child(_score_card(1, result.player_one_score, BattleUI.CORAL_LIGHT))
-	scores.add_child(_score_card(2, result.player_two_score, BattleUI.SKY_LIGHT))
-	body.add_child(scores)
+	if result is TicTacToeResult:
+		var board := TicTacToeBoard.new()
+		board.name = &"FinalBoard"
+		board.custom_minimum_size.y = 460
+		body.add_child(board)
+		board.show_position(result.board, result.winning_cells)
+		body.add_child(BattleUI.label(BattleUI.series_caption(AppState.session), 24))
+	else:
+		var scores := HBoxContainer.new()
+		scores.add_child(_score_card(1, result.player_one_score, BattleUI.CORAL_LIGHT))
+		scores.add_child(_score_card(2, result.player_two_score, BattleUI.SKY_LIGHT))
+		body.add_child(scores)
+		if not result.detail.is_empty():
+			var detail := BattleUI.label(result.detail, 25, BattleUI.MUTED)
+			detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			body.add_child(detail)
 
 	var again := BattleUI.button("Play Again", SceneRouter.play_again)
 	again.name = &"PlayAgain"
 	body.add_child(again)
+	if result is TicTacToeResult:
+		var reset := BattleUI.button(
+			"Reset Match", SceneRouter.start_game.bind(AppState.session.mode), &"QuietButton"
+		)
+		reset.name = &"ResetMatch"
+		body.add_child(reset)
 	add_menu_button().name = &"MainMenu"
 
 

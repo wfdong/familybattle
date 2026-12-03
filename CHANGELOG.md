@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+### Stable release checkpoint
+
+- Release readiness **PASS**. The user reported that all 31 manual acceptance checks passed across physical iPhone and iPad validation.
+- All 211 automated checks, including navigation and replay stress checks, passed on Godot 4.7.2. Headless import and the 120-frame startup smoke test passed.
+
+### Changes
+
+- Added local two-player Reaction Battle with traffic-light cues, timestamp-based draws, false starts, timeouts and first-to-three scoring.
+- Added local two-player Tic Tac Toe with a square board, an animated winning line, alternating starters and session win/draw counters.
+- Added interruption handling tailored to each new game, plus deterministic rules, input, and scene regression coverage.
+- Enforced Reaction Battle's 10 ms resolution cutoff even when the next frame is delayed.
+- Prevented Godot from hiding out-and-back board drags by merging motion events while Tic Tac Toe is open.
+
 ## 0.1.0
 
 ### Stable checkpoint · 3 December 2026

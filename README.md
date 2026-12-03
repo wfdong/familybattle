@@ -1,6 +1,6 @@
 # Family Battle
 
-Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.1.0 has one playable game, Tap Battle. Two players face each other, wait for the three-second countdown, then tap their own zones for ten seconds. The higher score wins and equal scores draw.
+Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.2.0 includes three local two-player games on one device.
 
 ## Requirements
 
@@ -20,7 +20,15 @@ godot --path .
 
 If Godot is installed as a macOS app and the shell cannot find it, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
 
-Choose **Tap Battle → Local Two-Player → Start**. On a phone or tablet, Player 1 taps the bottom zone and Player 2 taps the top zone. On desktop, click either zone or press **A** for Player 1 and **L** for Player 2. Release between taps. The keyboard controls use those physical keys on a US layout, and key repeat is ignored. A mouse can exercise one pointer; A and L can exercise both players independently.
+Choose a game, then **Local Two-Player**.
+
+| Game | How to play |
+| --- | --- |
+| Tap Battle | After a three-second countdown, tap your side for ten seconds. Player 1 is on the bottom and Player 2 is on the top. High score wins. |
+| Reaction Battle | Wait through red and yellow. Tap your side on green. A false start gives the other player a point. Reactions within 10 ms draw, and no response for five seconds times out. Select **Next Round** to continue. First to three points wins. |
+| Tic Tac Toe | Player 1 is red X and Player 2 is blue O. Tap and release an empty cell on your turn. Make three in a row to win. **Play Again** keeps session wins and draws and alternates the starter. **Reset Match** clears these counters. |
+
+On desktop, click the zones or use **A** and **L** for Tap Battle and Reaction Battle. These controls use the physical keys on a US layout and ignore auto-repeat. Use the mouse to click board cells in Tic Tac Toe.
 
 ## Automated checks
 
@@ -32,14 +40,16 @@ From the repository root:
 
 Set `GODOT_BIN` to override engine discovery. The script imports resources, runs deterministic unit and scene-integration checks, and exits nonzero on a failed check, engine error or missing completion summary. For a standalone startup smoke test, run `godot --headless --path family-battle --quit-after 120`.
 
-## V0.1 status
+## V0.2 release status
 
-Tap Battle includes scores, pause and explicit resume, results, replay and a return to the main menu. The other five game cards are marked **Coming Soon**. The Sound and Vibration settings are saved on the device in `user://settings.json`. Sound provides generated countdown, start and finish cues. Vibration requests one short pulse at the end of the round on supported mobile hardware. Desktop vibration is a no-op.
+Air Hockey, Sumo Battle and Fishing Battle are **Coming Soon**. Sound and Vibration are saved locally in `user://settings.json`. Vibration depends on the device and OS settings. Desktop vibration is a no-op.
 
-The user reported successful V0.1 installation and testing on a physical iPhone and iPad. Individual device test results are still unrecorded, including multitouch, safe areas and haptics. App Store distribution and Android deployment are unverified. A force-quit or OS termination starts a fresh session.
+If interrupted, Tap Battle freezes its timer. Reaction Battle discards the current round and offers **Restart Round**. Tic Tac Toe keeps the board and turn until **Resume**. Returning to the main menu or force-quitting ends the session.
+
+Reaction Battle measures the interval between the app issuing the green cue and the input callback. Display and touch sampling limit timing accuracy. The 10 ms rule applies to app timestamps. The V0.2 release checkpoint passed with 211 automated checks and a user-reported 31 of 31 manual acceptance checks on physical iPhone and iPad. App Store distribution and Android deployment remain unverified.
 
 - [Architecture and mini-game integration](docs/ARCHITECTURE.md)
-- [V0.1 product requirements](docs/PRODUCT_REQUIREMENTS.md)
+- [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [iPhone and iPad build guide](docs/IOS_BUILD_GUIDE.md)
 - [Manual test plan for macOS, iPhone and iPad](docs/MANUAL_TEST_PLAN.md)
 - [Roadmap](docs/ROADMAP.md)

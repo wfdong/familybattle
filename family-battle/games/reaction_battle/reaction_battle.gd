@@ -1,0 +1,221 @@
+class_name ReactionBattle
+extends SafeScreen
+
+const State := ReactionBattleRules.State
+const Outcome := ReactionBattleRules.Outcome
+const Player := GameSession.Player
+
+var rules := ReactionBattleRules.new()
+var touch_router := TouchRouter.new()
+var clock: Callable = Time.get_ticks_usec
+var draw_ready_delay: Callable = _random_ready_delay
+
+var _one_zone: PanelContainer
+var _two_zone: PanelContainer
+var _one_score: Label
+var _two_score: Label
+var _light: TrafficLight
+var _heading: Label
+var _detail: Label
+var _action: Button
+var _menu: Button
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	super._ready()
+	_rng.randomize()
+	var padding := BattleUI.inset(content, 20, 20)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 12)
+	padding.add_child(stack)
+	_two_zone = _make_zone(2, BattleUI.SKY_LIGHT)
+	_one_zone = _make_zone(1, BattleUI.CORAL_LIGHT)
+	stack.add_child(_two_zone)
+	stack.add_child(_make_center())
+	stack.add_child(_one_zone)
+	_refresh()
+
+
+func _make_zone(player: int, fill: Color) -> PanelContainer:
+	var zone := PanelContainer.new()
+	zone.name = StringName("Player%dZone" % player)
+	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	zone.custom_minimum_size.y = 178
+	zone.add_theme_stylebox_override("panel", BattleUI.box(fill, 36, BattleUI.NAVY, 3))
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.add_child(center)
+	var labels := VBoxContainer.new()
+	labels.add_theme_constant_override("separation", 0)
+	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	labels.add_child(BattleUI.label("PLAYER %d" % player, 27))
+	var score := BattleUI.label("0", 105)
+	labels.add_child(score)
+	if player == 2:
+		_two_score = score
+		center.add_child(BattleUI.face_opponent(labels))
+	else:
+		_one_score = score
+		center.add_child(labels)
+	return zone
+
+
+func _make_center() -> VBoxContainer:
+	var center := VBoxContainer.new()
+	center.add_theme_constant_override("separation", 6)
+	_light = TrafficLight.new()
+	_light.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	center.add_child(_light)
+	_heading = BattleUI.label("", 46)
+	_detail = BattleUI.label("", 26, BattleUI.MUTED)
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	center.add_child(_heading)
+	center.add_child(_detail)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_child(buttons)
+	_menu = BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")
+	_menu.name = &"MainMenu"
+	_action = BattleUI.button("Start", _start_round, &"CoralButton")
+	_action.name = &"RoundAction"
+	_menu.custom_minimum_size.x = 184
+	_action.custom_minimum_size.x = 252
+	buttons.add_child(_menu)
+	buttons.add_child(_action)
+	return center
+
+
+func _start_round() -> void:
+	if rules.start_round(clock.call(), draw_ready_delay.call()):
+		AudioManager.play(AudioManager.Cue.COUNTDOWN)
+		_refresh()
+
+
+func _random_ready_delay() -> int:
+	return _rng.randi_range(ReactionBattleRules.MIN_ARMED_USEC, ReactionBattleRules.MAX_ARMED_USEC)
+
+
+func _process(_delta: float) -> void:
+	var previous := rules.state
+	rules.advance(clock.call())
+	if rules.state == previous:
+		return
+	_refresh()
+	if rules.state == State.GO:
+		AudioManager.play(AudioManager.Cue.START)
+	elif rules.state == State.ROUND_RESULT or rules.state == State.MATCH_RESULT:
+		AudioManager.play(AudioManager.Cue.FINISH)
+		AudioManager.vibrate_round_end()
+		if rules.state == State.MATCH_RESULT:
+			var result := rules.result()
+			result.detail = _result_summary()
+			_show_match_result.call_deferred(result)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_node_ready():
+		return
+	var at: int = clock.call()
+	var phase := rules.signal_state
+	var live := phase == State.WAIT or phase == State.ARMED or phase == State.GO
+	var player := touch_router.route(event, _one_zone.get_global_rect(), _two_zone.get_global_rect(), live)
+	if player != Player.NONE:
+		rules.press(player, at)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		touch_router.clear()
+		if rules.interrupt():
+			AudioManager.stop()
+			_refresh()
+
+
+func _exit_tree() -> void:
+	touch_router.clear()
+
+
+func _show_match_result(result: GameResult) -> void:
+	if is_inside_tree() and get_tree().current_scene == self:
+		SceneRouter.show_results(result)
+
+
+func _refresh() -> void:
+	_one_score.text = str(rules.player_one_score)
+	_two_score.text = str(rules.player_two_score)
+	_light.phase = rules.signal_state
+	_light.queue_redraw()
+	_action.visible = rules.state in [State.READY, State.ROUND_RESULT, State.PAUSED]
+	_menu.visible = _action.visible
+	match rules.signal_state:
+		State.READY:
+			_heading.text = "Reaction Battle"
+			_detail.text = "Wait for green. First to 3 points wins."
+			_action.text = "Start"
+		State.WAIT:
+			_heading.text = "WAIT"
+			_detail.text = "Keep your fingers off the screen."
+		State.ARMED:
+			_heading.text = "READY"
+			_detail.text = "Watch for the green light."
+		State.GO:
+			_heading.text = "TAP!"
+			_detail.text = "Tap your own side."
+		State.PAUSED:
+			_heading.text = "Round interrupted"
+			_detail.text = "Your scores are saved for this match."
+			_action.text = "Restart Round"
+		State.ROUND_RESULT, State.MATCH_RESULT:
+			var won_round := rules.round_winner != Player.NONE
+			_heading.text = "Player %d wins the round!" % rules.round_winner if won_round else "Draw!"
+			if rules.outcome == Outcome.TIMEOUT:
+				_heading.text = "Time’s up!"
+			_detail.text = _result_summary()
+			_action.text = "Replay Round" if rules.outcome == Outcome.TIMEOUT else "Next Round"
+
+
+func _result_summary() -> String:
+	match rules.outcome:
+		Outcome.TIMEOUT:
+			return "Neither player tapped after green."
+		Outcome.FALSE_START_DRAW:
+			return "Both players tapped early."
+		Outcome.FALSE_START:
+			var early := 2 if rules.round_winner == Player.ONE else 1
+			return "Player %d tapped before green." % early
+	var times := PackedStringArray()
+	for player: GameSession.Player in [Player.ONE, Player.TWO]:
+		var usec := rules.reaction_usec(player)
+		if usec != ReactionBattleRules.NO_PRESS:
+			times.append("Player %d  %.1f ms" % [player, usec / 1000.0])
+	return "    ·    ".join(times)
+
+
+class TrafficLight extends Control:
+	var phase: ReactionBattleRules.State = State.READY
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(222, 68)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		draw_style_box(BattleUI.box(BattleUI.NAVY, 34), Rect2(Vector2.ZERO, size))
+		for index in 3:
+			var pt := Vector2(43 + index * 68, 34)
+			var on: bool = phase == [State.WAIT, State.ARMED, State.GO][index]
+			var color: Color = [Color("#ff8774"), BattleUI.GOLD, Color("#78e1a6")][index]
+			draw_circle(pt, 23.0, color if on else Color("#414864"), true, -1.0, true)
+			if not on:
+				continue
+			match index:
+				0:
+					draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), BattleUI.NAVY)
+				1:
+					draw_line(pt + Vector2(-5, -8), pt + Vector2(-5, 8), BattleUI.NAVY, 4, true)
+					draw_line(pt + Vector2(5, -8), pt + Vector2(5, 8), BattleUI.NAVY, 4, true)
+				2:
+					draw_colored_polygon(PackedVector2Array([
+						pt + Vector2(-5, -9), pt + Vector2(10, 0), pt + Vector2(-5, 9),
+					]), BattleUI.NAVY)

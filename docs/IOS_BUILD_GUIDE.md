@@ -13,6 +13,10 @@ Configuration recorded at the 3 December 2026 checkpoint from the Godot project,
 | Device target | iPhone and iPad, arm64, iOS/iPadOS deployment target 15.0 |
 | Local Xcode configuration | Project-only export, Debug run scheme, automatic signing |
 
+## V0.2 export
+
+The Godot project version and the generated local Xcode marketing and build versions are `0.2.0`. The renderer and target layout follow the V0.1 configuration above. For a fresh export, verify that the Xcode target shows `0.2.0` before building.
+
 ## Export and run
 
 1. Open `family-battle/project.godot` on macOS. In Godot's export-template manager, install the templates matching the installed editor version.
@@ -30,4 +34,6 @@ If installation fails with a storage error, open **Settings → General → iPad
 
 ## Device verification record
 
-The user reported successful V0.1 installation and testing on both a physical iPhone and a physical iPad. Individual test outcomes, device models and OS versions were not supplied. The manual checklist remains open for case-by-case results. App Store distribution and Android deployment are outside this checkpoint.
+The user reported successful V0.1 installation and testing on physical iPhone and iPad.
+
+For V0.2, the user confirmed physical iPhone and iPad validation and all 31 manual acceptance checks passed. App Store distribution and Android deployment remain unverified. [V0.2 acceptance record](MANUAL_TEST_PLAN.md#v02-acceptance-record)

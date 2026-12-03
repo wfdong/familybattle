@@ -16,7 +16,7 @@ Record the platform, device model, OS version, Godot version and build. Mark eac
 
 See the [iPhone and iPad build guide](IOS_BUILD_GUIDE.md) for export, signing, and installation.
 
-At the 3 December 2026 checkpoint, the user reported successful installation and testing on both a physical iPhone and a physical iPad. The individual checks below remain unrecorded.
+At the 3 December 2026 V0.1 checkpoint, the user reported successful installation and testing on a physical iPhone and iPad. The V0.2 results are recorded separately in the acceptance record below.
 
 ## Physical-device checks
 
@@ -28,3 +28,46 @@ Run these checks on both an iPhone and an iPad. Use an iPhone with a display cut
 4. Drag a scoring finger across the center, into the other player's zone, and release. Verify the drag scores nothing and a new tap on the original side can score. Test a press held from countdown and verify it produces no delayed points.
 5. During countdown and during play, use the app switcher and wait at least five seconds. Return and confirm the game is paused, the timer is frozen and Resume is required. Switch out once while a finger is down. After Resume, verify a fresh tap scores on each side and a held or dragged touch adds no extra point.
 6. Play in Airplane Mode. Verify that menu, settings, results and replay work. On a device with vibration enabled at OS and app level, check for a single short vibration at round end. Turn Vibration off and confirm it stays silent. Verify Sound separately and check both settings after a cold launch.
+
+## V0.2 acceptance record
+
+| Validation | Result |
+| --- | --- |
+| Version | 0.2.0 |
+| Physical devices | iPhone and iPad, user-reported |
+| Manual acceptance checklist | **PASS**, 31 of 31 checks confirmed by the user |
+| Automated regression suite | **PASS**, 211 of 211 checks on Godot 4.7.2 |
+| Headless import and 120-frame startup | **PASS** |
+| Release readiness | **PASS** |
+
+The 31-check result is the user's aggregate report across the two device platforms. The procedures below can be reused for later builds.
+
+## V0.2 checks on iPhone and iPad
+
+Use the build guide to export 0.2.0. Run this section and the Tap Battle checks above on both devices in portrait. Include a narrow iPhone and a display cutout where hardware is available. Record results per device and build.
+
+### Reaction Battle
+
+1. From the main menu select **Reaction Battle → Local Two-Player → Start**. Confirm the sky-blue upper labels face Player 2, the coral lower labels face Player 1, and both scores, controls, and the shared red/yellow/green cues fit in the safe area.
+2. Watch for red WAIT, yellow READY, then green TAP. Tap one side after green. Check that it earns one point and shows its measured time. A player who stays still should have no time displayed. Use **Next Round** and repeat with the other player.
+3. Tap during red, then test during yellow on another round. Check that the other player receives one point. Try near-simultaneous presses during both a false-start phase and green. Confirm that any draw adds zero points. Use automated tests for the exact 10 ms boundary.
+4. Hold a finger from before the round and drag across the center. Confirm movement alone never scores. On a separate round, let green run for five seconds without touching. Confirm the timeout adds zero points and **Replay Round** works.
+5. Switch apps during red, yellow, green, and as soon as possible after a first tap. Return and confirm completed points are preserved and **Restart Round** starts a new sequence. Automated checks inject the brief resolution state.
+6. Reach three points and check **Play Again** resets the match. Return to the main menu and verify the other available games and Coming Soon cards.
+
+### Tic Tac Toe
+
+1. Select **Tic Tac Toe → Local Two-Player**. Verify the board stays square on both devices, Player 1 starts with red X, and Player 2 sees the upper label from the opposite side.
+2. Tap and release one empty cell. Check that the occupied cell and a held touch add no extra mark. Quickly drag out of an empty cell, return to it without lifting, and release. Verify the board and turn stay the same. Press two cells together and lift both fingers. Check that neither move is accepted. Then make a fresh move.
+3. Arrange a win. Verify the result shows all nine cells with the winning three highlighted and a short line animation. Select **Play Again** and verify the empty board, O starting, and retained win count. Play to a draw and verify the draws counter. Use **Reset Match** to return to zero wins and draws with X starting.
+4. With a game in progress and a finger down, use the app switcher. Return and verify the marks and turn are preserved. Select **Resume**. Verify the old release does not create a mark and a fresh gesture works.
+5. On both devices enable Airplane Mode and play one round of each game. Verify settings, results, replay, sound and supported haptics. Reopen the app and check that feedback settings persist.
+
+## Desktop layout captures
+
+The screenshots show Godot running the game on macOS with desktop test inputs. The narrow phone, standard phone, and iPad-shaped windows use simulated safe-area margins. These captures show visual layout and do not certify mobile behavior.
+
+- [Phone main menu](screenshots/v0.2/01-main-menu-phone.png)
+- [Reaction Battle red WAIT](screenshots/v0.2/02-reaction-wait-phone.png), [green TAP](screenshots/v0.2/03-reaction-go-phone.png), [round result](screenshots/v0.2/04-reaction-round-result-phone.png), [match result](screenshots/v0.2/05-reaction-match-result-phone.png), [narrow phone layout](screenshots/v0.2/11-reaction-narrow-phone.png), and [iPad-shaped layout](screenshots/v0.2/12-reaction-ipad.png)
+- [Tic Tac Toe active board](screenshots/v0.2/06-tic-tac-toe-phone.png) and [winning result](screenshots/v0.2/07-tic-tac-toe-win-phone.png)
+- [Narrow phone board](screenshots/v0.2/08-tic-tac-toe-narrow-phone.png), [iPad-shaped board](screenshots/v0.2/09-tic-tac-toe-ipad.png), and [iPad-shaped main menu](screenshots/v0.2/10-main-menu-ipad.png)

@@ -3,6 +3,9 @@ extends Node
 const RuleTests := preload("res://tests/unit/rule_tests.gd")
 const TouchTests := preload("res://tests/unit/touch_tests.gd")
 const SettingsTests := preload("res://tests/unit/settings_tests.gd")
+const ReactionTests := preload("res://tests/unit/reaction_tests.gd")
+const TicTacToeTests := preload("res://tests/unit/tic_tac_toe_tests.gd")
+const NewGamesTests := preload("res://tests/integration/new_games_tests.gd")
 const SceneTests := preload("res://tests/integration/scene_tests.gd")
 
 var _passed := 0
@@ -20,7 +23,10 @@ func _run() -> void:
 	RuleTests.run(_check)
 	TouchTests.run(_check)
 	SettingsTests.run(_check)
+	ReactionTests.run(_check)
+	TicTacToeTests.run(_check)
 	await SceneTests.run(tree, _check)
+	await NewGamesTests.run(tree, _check)
 	print("TEST SUMMARY: %d passed, %d failed" % [_passed, _failed])
 	tree.quit(0 if _failed == 0 else 1)
 

@@ -9,6 +9,7 @@ var description: String
 var supported_modes: Array[GameMode.Kind]
 var availability: Availability
 var scene_path: String
+var keep_session_on_replay: bool
 
 
 func _init(
@@ -17,7 +18,8 @@ func _init(
 	summary: String,
 	status: Availability = Availability.COMING_SOON,
 	path: String = "",
-	modes: Array[GameMode.Kind] = []
+	modes: Array[GameMode.Kind] = [],
+	keep_session: bool = false
 ) -> void:
 	id = game_id
 	display_name = title
@@ -25,6 +27,7 @@ func _init(
 	availability = status
 	scene_path = path
 	supported_modes = modes
+	keep_session_on_replay = keep_session
 
 
 func supports(mode: GameMode.Kind) -> bool:

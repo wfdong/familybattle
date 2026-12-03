@@ -6,6 +6,12 @@
 - Record individual device outcomes for multitouch, safe areas, pause and resume, offline play and feedback as they become available.
 - Validate App Store distribution or Android packaging when targeting those releases.
 
+## V0.2 stable checkpoint
+
+- Reaction Battle and Tic Tac Toe join Tap Battle in release 0.2.0.
+- Release readiness **PASS**. The user reported 31 of 31 manual acceptance checks passed on physical iPhone and iPad. All 211 automated checks passed. [Manual acceptance record](MANUAL_TEST_PLAN.md#v02-acceptance-record)
+- V0.2 is ready to serve as the baseline for V0.3.
+
 ## Future milestones
 
 - Add one local two-player mini-game at a time using the shared registry, session, rules and results.
