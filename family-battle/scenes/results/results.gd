@@ -1,0 +1,39 @@
+extends MenuPage
+
+
+func _ready() -> void:
+	super._ready()
+	var result := AppState.result
+	if result == null:
+		SceneRouter.show_main_menu.call_deferred()
+		return
+	var headline := "Draw!"
+	match result.winner:
+		GameResult.Winner.PLAYER_ONE:
+			headline = "Player 1 wins!"
+		GameResult.Winner.PLAYER_TWO:
+			headline = "Player 2 wins!"
+	add_heading(headline, AppState.selected_game.display_name)
+
+	var scores := HBoxContainer.new()
+	scores.add_child(_score_card(1, result.player_one_score, BattleUI.CORAL_LIGHT))
+	scores.add_child(_score_card(2, result.player_two_score, BattleUI.SKY_LIGHT))
+	body.add_child(scores)
+
+	var again := BattleUI.button("Play Again", SceneRouter.play_again)
+	again.name = &"PlayAgain"
+	body.add_child(again)
+	add_menu_button().name = &"MainMenu"
+
+
+func _score_card(player: int, score: int, fill: Color) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", BattleUI.box(fill, 32, BattleUI.NAVY, 3))
+	var padding := BattleUI.inset(panel, 20, 26)
+	var labels := VBoxContainer.new()
+	labels.add_theme_constant_override("separation", 2)
+	padding.add_child(labels)
+	labels.add_child(BattleUI.label("Player %d" % player, 27))
+	labels.add_child(BattleUI.label(str(score), 74))
+	return panel

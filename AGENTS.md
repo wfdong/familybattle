@@ -1,0 +1,31 @@
+# Family Battle project instructions
+
+## Product vision
+
+Family Battle is BITCRAFT LABS’ lightweight mini-game collection for families, children, friends and adults. Two people can play together on a shared phone or tablet. Prioritize iPhone and iPad and keep the design portable to Android.
+
+V0.1 includes local two-player Tap Battle, shared navigation and settings, and disabled Coming Soon cards for the other five games. Implement future games and modes only when requested.
+
+## Code and architecture
+
+- Open `family-battle/project.godot` in Godot 4.7 stable. Use statically typed GDScript where practical, 2D, the Compatibility renderer and a 720 × 1280 portrait reference viewport.
+- Put independent mini-game scenes and rules under `family-battle/games/<game_id>/`. Keep timing and scoring rules deterministic and independent of scenes, input events and wall-clock APIs.
+- Use the shared registry, session, result, SafeScreen and SceneRouter. Verify the registry marks a game playable only when it has a scene and supports the selected mode.
+- Keep persistent settings on the device with Godot-native storage and safe defaults for missing, damaged or invalid values. Keep gameplay offline. Avoid servers, authentication, tracking, ads, paid assets and external runtime dependencies.
+- Use original geometric art, simple labels, high contrast, large controls and safe-area insets. Distinguish players with names and positions as well as colour. Keep the shared HUD upright and face the upper player's private labels toward that player.
+
+## Input and lifecycle
+
+- Use independent touch indices. Bind each contact to the region of its initial press until release or cancellation. Drags cannot change owners.
+- Clear touches on cancellation, gameplay pause, focus loss and scene exit. Require explicit resume after interruption. Suppress duplicate emulated mouse events in gameplay.
+- Keep desktop mouse and key simulations distinct from real touchscreen tests. Use physical iPhone and iPad hardware before claiming device multitouch, safe-area or haptics verification.
+
+## Testing and versioning
+
+- Run `./family-battle/scripts/run_tests.sh` from the repository root, then launch the project and verify the main scene boots cleanly.
+- Add a deterministic regression check when fixing a bug in state, timing, input, persistence or navigation. Include scene checks when a defect depends on wiring or layout.
+- Version releases with semantic versions in `family-battle/project.godot` and record user-facing changes in `CHANGELOG.md`.
+
+## Definition of done
+
+The game boots without parser or runtime errors, supports normal menu-to-result play, replays with clean state and returns to the menu. Settings survive relaunch and unsupported modes are inaccessible. Automated checks pass with an accurate record of commands and results. Update architecture, manual QA and limitations when behavior changes. Preserve existing user files and leave commit or push operations to explicit user requests.

@@ -1,0 +1,34 @@
+extends Node
+
+const RuleTests := preload("res://tests/unit/rule_tests.gd")
+const TouchTests := preload("res://tests/unit/touch_tests.gd")
+const SettingsTests := preload("res://tests/unit/settings_tests.gd")
+const SceneTests := preload("res://tests/integration/scene_tests.gd")
+
+var _passed := 0
+var _failed := 0
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var tree := get_tree()
+	# Scene tests use production navigation, which replaces the harness scene.
+	reparent(tree.root)
+	RuleTests.run(_check)
+	TouchTests.run(_check)
+	SettingsTests.run(_check)
+	await SceneTests.run(tree, _check)
+	print("TEST SUMMARY: %d passed, %d failed" % [_passed, _failed])
+	tree.quit(0 if _failed == 0 else 1)
+
+
+func _check(description: String, condition: bool) -> void:
+	if condition:
+		_passed += 1
+		print("PASS  ", description)
+	else:
+		_failed += 1
+		printerr("FAIL  ", description)

@@ -1,0 +1,35 @@
+# macOS and local editor state
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Generated packages and native build output
+/build/
+*.app/
+*.ipa
+*.pck
+*.xcarchive/
+*.xcodeproj/
+*.xcworkspace/
+*.xcframework/
+*.dSYM/
+*.apk
+*.aab
+
+# Local credentials and signing material
+.env
+.env.*
+export_credentials.cfg
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.certSigningRequest
+*.jks
+*.keystore
+*.local.xcconfig

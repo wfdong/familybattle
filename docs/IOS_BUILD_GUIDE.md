@@ -1,0 +1,33 @@
+# iPhone and iPad build guide
+
+## V0.1 build configuration
+
+Configuration recorded at the 3 December 2026 checkpoint from the Godot project, the local iOS preset, and the generated Xcode project.
+
+| Item | Configuration |
+| --- | --- |
+| Application version | `0.1.0` in Godot and the generated Xcode marketing and build versions |
+| Engine | Godot `4.7.2.stable.official.ed1daf0bf` with matching export templates |
+| Build tools | Xcode 26.6 (`17F113`) on Apple silicon macOS |
+| Rendering and layout | 2D Compatibility renderer, portrait, 720 × 1280 reference viewport |
+| Device target | iPhone and iPad, arm64, iOS/iPadOS deployment target 15.0 |
+| Local Xcode configuration | Project-only export, Debug run scheme, automatic signing |
+
+## Export and run
+
+1. Open `family-battle/project.godot` on macOS. In Godot's export-template manager, install the templates matching the installed editor version.
+2. Open **Project → Export** and add the **iOS** preset. Set the target to iPhone and iPad, the minimum OS to 15.0, and enable project-only export. Enter the Apple Team ID and a unique bundle identifier for your signing team. [Godot iOS export guide](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_ios.html)
+3. Export to a dedicated folder such as `family-battle/build/ios/`. Open the generated `.xcodeproj` in Xcode.
+4. In **Signing & Capabilities**, select the development team. Choose the connected iPhone or iPad and run the Debug scheme. See the [manual test plan](MANUAL_TEST_PLAN.md) for device cases.
+
+The local export preset, generated Xcode project and build output are ignored by Git. Keep signing certificates, provisioning profiles and credentials on the build machine. The tracked `build/.gdignore` keeps generated assets out of Godot's resource import.
+
+## iPad installation and free storage
+
+The user reported that the first iPad installation failed because the device had insufficient free storage. Installation succeeded after storage was freed. No app defect was confirmed for this incident.
+
+If installation fails with a storage error, open **Settings → General → iPad Storage**, free space on the device, and retry the install from Xcode. The same storage screen is available on iPhone under **iPhone Storage**. [Apple device storage guide](https://support.apple.com/en-gb/108429)
+
+## Device verification record
+
+The user reported successful V0.1 installation and testing on both a physical iPhone and a physical iPad. Individual test outcomes, device models and OS versions were not supplied. The manual checklist remains open for case-by-case results. App Store distribution and Android deployment are outside this checkpoint.

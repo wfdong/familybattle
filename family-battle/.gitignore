@@ -1,0 +1,8 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Generated exports and the local Godot export preset
+/build/*
+!/build/.gdignore
+/export_presets.cfg
