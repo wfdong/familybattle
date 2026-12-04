@@ -45,4 +45,4 @@ func _update_controls() -> void:
 
 func show_match_result(result: GameResult) -> void:
 	if is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.show_results(result)
+		SceneRouter.show_results(result, session)

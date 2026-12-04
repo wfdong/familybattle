@@ -43,7 +43,7 @@ func _ready() -> void:
 	_app_suspended = AppState.application_suspended
 	_app_focused = AppState.application_focused
 	if solo():
-		cpu = AirHockeyAI.new(session.difficulty)
+		cpu = AirHockeyAI.new(session.difficulty, tournament_ai_seed())
 	var frame := BattleUI.inset(content, 16, 12)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 6)
@@ -114,7 +114,7 @@ func _make_footer() -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var label := BattleUI.label("First to %d" % C.GOALS_TO_WIN, 26)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_menu = BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")
+	_menu = game_menu_button()
 	_menu.name = &"MainMenu"
 	_pause_button = BattleUI.button("Pause", _suspend, &"QuietButton")
 	_pause_button.name = &"Pause"
@@ -130,7 +130,8 @@ func _action_pressed() -> void:
 	if not _can_interact():
 		return
 	if rules.state == State.READY:
-		var first := Player.ONE if randi_range(0, 1) == 0 else Player.TWO
+		var serving_side := session.tournament_seed("serve") % 2 if session != null and session.is_tournament() else randi_range(0, 1)
+		var first := Player.ONE if serving_side == 0 else Player.TWO
 		if rules.start(first):
 			physics.reset()
 			_step_debt = 0.0
@@ -256,7 +257,7 @@ func _exit_tree() -> void:
 
 func _show_result(result: GameResult) -> void:
 	if is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.show_results(result)
+		SceneRouter.show_results(result, session)
 
 
 func _refresh() -> void:

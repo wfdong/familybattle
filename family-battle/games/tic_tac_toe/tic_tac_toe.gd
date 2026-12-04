@@ -25,7 +25,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	super._ready()
 	if solo():
-		cpu = TicTacToeAI.new(session.difficulty)
+		cpu = TicTacToeAI.new(session.difficulty, tournament_ai_seed())
 	if session != null and session.family != null:
 		_hint_ai = TicTacToeAI.new(AiDifficulty.Level.HARD, 0)
 	set_process(cpu != null)
@@ -44,12 +44,13 @@ func _ready() -> void:
 	_board.name = &"Board"
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stack.add_child(_board)
-	stack.add_child(BattleUI.label(BattleUI.series_caption(session) if session != null else "", 24))
+	if session != null and not session.is_tournament():
+		stack.add_child(BattleUI.label(BattleUI.series_caption(session), 24))
 	stack.add_child(_player_banner(1, BattleUI.CORAL_LIGHT))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.add_child(buttons)
-	var menu := BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")
+	var menu := game_menu_button(_pause_for_exit)
 	menu.name = &"MainMenu"
 	_resume = BattleUI.button("Resume", _resume_board)
 	_resume.name = &"Resume"
@@ -140,4 +141,9 @@ func _update_controls() -> void:
 
 func _show_results(result: GameResult) -> void:
 	if is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.show_results(result)
+		SceneRouter.show_results(result, session)
+
+
+func _pause_for_exit() -> void:
+	_pause_match()
+	_update_controls()

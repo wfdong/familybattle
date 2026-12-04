@@ -245,3 +245,46 @@ The review also confirmed that a straight shot through the ordinary goal is defl
 The existing solo AI benchmark outputs matched the V0.5 baseline. Hard Tic Tac Toe again had zero losses in both exhaustive traversals, visiting 17,434 positions with the human starting and 26,886 with the computer starting. The independent bitboard oracle found zero illegal or suboptimal choices in 2,097 and 2,423 computer turns. The solo Fishing scene accepted computer casts and reels scheduled one microsecond before 45 seconds. At 45 seconds and one microsecond after, it evaluated neither action. Later requests left attempts, catches, and scores unchanged. The user confirmed the corresponding physical-device check at the V0.6 release checkpoint.
 
 Native macOS validation opened all six games in all three modes, verified Computer wording and opposing local player labels, selected each assistance level, and exercised Family Mode, Results, Replay and Change Assistance. Screenshots use production scenes with controlled time and simulated safe areas. [V0.6 application screenshots](screenshots/v0.6/)
+
+## V0.7 release acceptance record
+
+The user reported successful V0.7 acceptance on physical iPhone and iPad, with all **58 of 58** items on the user-facing manual checklist marked passed. The grouped procedures below reflect the aggregate report. Device models, OS versions and device logs were not supplied.
+
+The release checkpoint passed **1,024 checks with zero failures** in both headless and native macOS runs on Godot 4.7.2. Headless import and 120-frame startup passed. The separate recovery probe passed seven phases across six forced exits. [Independent review and probe limits](#v07-independent-review)
+
+## V0.7 iPhone and iPad acceptance
+
+These grouped procedures summarize the device checklist covered by the user’s 58-of-58 acceptance report. For a future rerun, install the 0.7.0 Debug export on both physical devices, repeat the scenarios with connectivity turned off, and record the model, OS version, build, and any reproduction steps.
+
+- [x] On the narrowest available phone and on iPad in portrait, open the home menu, scroll to all six game cards and Settings, and open Tournament. Check the safe area, text, touch targets, VoiceOver focus and selected states.
+- [x] Preview Quick, Family and Grand Cups. Verify 3, 5 and 6 distinct games, reshuffle before starting, and verify the displayed order during play.
+- [x] Complete a Quick Cup in 1 Player. Confirm one Easy, Normal or Hard selection applies across games and participants appear as You and Computer. Repeat setup with the other difficulties.
+- [x] Complete a Grand Cup in 2 Players. Verify all six full games count once, including one completed Tic Tac Toe board and each multi-round game's full match. Check simultaneous touches and that a game waits for Next Game even after either player secures the lead.
+- [x] Complete a Family Cup. Confirm the displayed help is applied to the selected player. Repeat setup with the other assisted player and the other help levels. Open a standalone game afterward and verify a clean configuration.
+- [x] Verify a win awards 3 points and a draw awards 1 per participant. Check game-by-game summaries, raw scores, standings, championship totals, Joint Champions in local play and Tournament Draw in solo play.
+- [x] Background during countdown and active play. Return to the same game state and verify the normal pause behaviour. Pause during solo Fishing and verify the Computer stays inactive, then confirm it stops casting, reeling and scoring at 45 seconds.
+- [x] Force-quit immediately after a game opens and during active play. Reopen and choose Resume Tournament. Verify the same slot restarts at its initial state and no points were added.
+- [x] Force-quit after a result appears, while viewing standings, after pressing Next Game, and at final completion. Verify each committed result appears once, no slot is skipped, and the final championship remains accessible.
+- [x] Use Exit Tournament, dismiss it, and check that VoiceOver or keyboard focus returns to the opener. Then use Save and Exit from a game and from standings. Verify the resume prompt and progress. Confirm End Tournament only after the second prompt and verify Resume Tournament disappears.
+- [x] Rapidly press Start, Next Game and Play Again. Verify one scene opens at a time. Championship Play Again reuses the setup and sequence with zero points. New Tournament allows a different setup.
+- [x] Recheck standalone replay, 1 Player, 2 Players, Family Mode, Air Hockey and Sumo input, and navigation out of every game.
+
+## V0.7 automated and desktop validation
+
+The deterministic tournament simulations use injected final scores to stress orchestration and disk recovery. The production-scene tests complete real rule transitions through controlled clocks, board moves and solver fixtures. Desktop captures, when available, use the running Godot application and synthetic window sizes.
+
+The V0.7 headless suite passed **985 checks with zero failures** on Godot 4.7.2. It preserved all 785 V0.6 checks and added 200. Headless import and the 120-frame startup smoke test passed. The 30 configuration simulations and 100 additional seeded flows passed and reached all six games. Recovery fixtures covered interrupted writes, rejected saves, retry without duplicate scoring, and restoration before launch, during a game, after a committed result, and at final completion.
+
+The original 1,456 Air Hockey and 1,560 Sumo stress scenarios passed along with 1,200 Family Mode scenarios per solver and all 3,600 Air Hockey pursuit scenarios. The pursuit benchmark again recorded 350 legal goals and 3,250 neutral recoveries under scripted extreme conditions. AI benchmark output matched V0.6. The Hard Tic Tac Toe oracle found zero illegal or suboptimal decisions in 2,097 turns with the human starting and 2,423 with the Computer starting. The exhaustive Hard strategy lost zero games. The Family hint oracle checked 9,040 Super Help decisions with zero illegal or suboptimal choices. The solo Fishing scene again enforced the exclusive 45-second cutoff.
+
+The native macOS run also passed all 985 checks. It captured 13 views at narrow phone, standard phone, and tablet window sizes, including the home screen, setup, sequence, all three match modes, standings, championship, Joint Champions, resume and exit confirmation. [V0.7 application screenshots](screenshots/v0.7/)
+
+## V0.7 independent review
+
+Godot 4.7.2 headless import, the 120-frame startup smoke test, and the complete regression suite passed. The review preserved all 985 existing checks, including the 785 V0.6 checks, and added 39. Final headless result **1,024 passed, zero failed**. The physics stress counts and seeded AI benchmark outputs matched the implementation validation. The Hard strategy and independent Super Help hint oracle also passed again.
+
+The 130 existing orchestration scenarios covered all 30 cup, mode, difficulty and assistance configurations plus 100 seeded flows. The review added 27 seeded scenarios covering all win and draw distributions across six orderings of Tap Battle, Tic Tac Toe, and Fishing Battle. Every run verified persisted totals and rejection of stale and duplicate results. The production-scene suite separately covered all six games, including a late completion callback after confirmed abandonment and a failed final Fishing result save that succeeded on background retry.
+
+The independent macOS subprocess probe passed seven phases across six forced exits. It restarted the live slot with a fresh attempt, ignored a deliberately truncated temporary file, restored committed points on the standings boundary, and restored the completed cup without replaying it. The partial write and write failures were controlled fixtures. The probe did not interrupt the production rename syscall, simulate a power loss, or exercise iOS suspension.
+
+The fresh native macOS run also passed 1,024 checks and captured 13 views at phone and tablet window sizes. Visual review covered setup selection, game order, standings, the exit dialog and the home resume entry. Physical touch, safe areas, VoiceOver and OS lifecycle acceptance were subsequently covered by the user-reported iPhone and iPad checklist.

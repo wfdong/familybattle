@@ -22,6 +22,8 @@ func _draw() -> void:
 	draw_set_transform((size - Vector2.ONE * MARK_SIZE * scale_factor) * 0.5,
 		0.0, Vector2.ONE * scale_factor)
 	match symbol:
+		&"trophy":
+			_draw_trophy()
 		&"computer":
 			_draw_computer()
 		&"tap_battle":
@@ -104,3 +106,16 @@ func _draw_computer() -> void:
 	for eye in [36, 64]:
 		draw_circle(Vector2(eye, 48), 5, BattleUI.NAVY, true, -1, true)
 	draw_arc(Vector2(50, 57), 11, 0.18, PI - 0.18, 20, BattleUI.NAVY, 4.0, true)
+
+
+func _draw_trophy() -> void:
+	draw_arc(Vector2(25, 35), 15, TAU * 0.25, TAU * 0.77, 22, BattleUI.NAVY, 5.0, true)
+	draw_arc(Vector2(75, 35), 15, -TAU * 0.27, TAU * 0.25, 22, BattleUI.NAVY, 5.0, true)
+	var cup := PackedVector2Array([Vector2(22, 14), Vector2(78, 14), Vector2(73, 46),
+		Vector2(66, 60), Vector2(53, 66), Vector2(53, 79), Vector2(68, 79), Vector2(72, 87),
+		Vector2(28, 87), Vector2(32, 79), Vector2(47, 79), Vector2(47, 66), Vector2(34, 60),
+		Vector2(27, 46)])
+	draw_colored_polygon(cup, BattleUI.GOLD)
+	cup.append(cup[0])
+	draw_polyline(cup, BattleUI.NAVY, 4.0, true)
+	draw_circle(Vector2(50, 39), 8, BattleUI.CREAM, true, -1.0, true)

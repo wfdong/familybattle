@@ -26,7 +26,7 @@ func _ready() -> void:
 	if session != null and session.family != null:
 		rules = TapBattleRules.new(session.family)
 	if solo():
-		cpu = TapBattleAI.new(session.difficulty)
+		cpu = TapBattleAI.new(session.difficulty, tournament_ai_seed())
 	var padding := BattleUI.inset(content, 20, 20)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 12)
@@ -92,7 +92,7 @@ func _make_controls() -> VBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	controls.add_child(row)
-	_menu = BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")
+	_menu = game_menu_button()
 	_menu.name = &"MainMenu"
 	_start = BattleUI.button("Start", _start_round, &"CoralButton")
 	_start.name = &"Start"
@@ -185,7 +185,7 @@ func _advance_round(delta: float, allow_cpu: bool = true) -> void:
 
 func _show_results(result: GameResult) -> void:
 	if is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.show_results(result)
+		SceneRouter.show_results(result, session)
 
 
 func _input(event: InputEvent) -> void:

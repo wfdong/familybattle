@@ -1,5 +1,9 @@
 extends MenuPage
 
+var _tournament_progress: Button
+var _tournament_save_hint: Label
+var _tournament_exit: Button
+
 
 func _ready() -> void:
 	super._ready()
@@ -32,7 +36,8 @@ func _ready() -> void:
 		board.custom_minimum_size.y = 460
 		body.add_child(board)
 		board.show_position(result.board, result.winning_cells)
-		body.add_child(BattleUI.label(BattleUI.series_caption(AppState.session), 24))
+		if not session.is_tournament():
+			body.add_child(BattleUI.label(BattleUI.series_caption(AppState.session), 24))
 	else:
 		var scores := HBoxContainer.new()
 		scores.add_child(_score_card(1, result.player_one_score, BattleUI.CORAL_LIGHT))
@@ -42,6 +47,19 @@ func _ready() -> void:
 			var detail := BattleUI.label(result.detail, 25, BattleUI.MUTED)
 			detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			body.add_child(detail)
+
+	if session.is_tournament():
+		_tournament_save_hint = BattleUI.label("Couldn’t save this result. Check device storage and retry.", 24)
+		_tournament_save_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(_tournament_save_hint)
+		_tournament_progress = BattleUI.button("", _continue_tournament, &"CoralButton")
+		_tournament_progress.name = &"ViewTournament"
+		body.add_child(_tournament_progress)
+		_tournament_exit = BattleUI.button("Exit Tournament", SceneRouter.confirm_tournament_exit, &"QuietButton")
+		_tournament_exit.name = &"ExitTournament"
+		body.add_child(_tournament_exit)
+		_update_tournament_controls()
+		return
 
 	var again := BattleUI.button("Play Again", SceneRouter.play_again)
 	again.name = &"PlayAgain"
@@ -78,3 +96,26 @@ func _score_card(player: int, score: int, fill: Color) -> PanelContainer:
 	labels.add_child(BattleUI.label(player_name(player), 27))
 	labels.add_child(BattleUI.label(str(score), 74))
 	return panel
+
+
+func _continue_tournament() -> void:
+	if is_inside_tree() and SceneRouter.show_tournament_after_result() != OK:
+		SceneRouter.show_tournament_error()
+
+
+func _notification(what: int) -> void:
+	super._notification(what)
+	if _tournament_progress != null and (what == NOTIFICATION_APPLICATION_RESUMED \
+			or what == NOTIFICATION_APPLICATION_FOCUS_IN):
+		_update_tournament_controls()
+
+
+func _update_tournament_controls() -> void:
+	var pending := TournamentManager.result_pending()
+	var unfinished := TournamentManager.has_unfinished()
+	_tournament_save_hint.visible = pending
+	_tournament_exit.visible = unfinished
+	if pending:
+		_tournament_progress.text = "Retry Saving Result"
+	else:
+		_tournament_progress.text = "View Standings" if unfinished else "View Championship"

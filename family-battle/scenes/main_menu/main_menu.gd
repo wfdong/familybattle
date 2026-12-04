@@ -17,6 +17,7 @@ func _ready() -> void:
 	body.add_child(logo)
 	add_heading("Family Battle", "Play solo or share a screen.")
 
+	_make_tournament_entry()
 	_grid = GridContainer.new()
 	_grid.columns = 2
 	_grid.add_theme_constant_override("h_separation", 16)
@@ -67,3 +68,35 @@ func _make_card(game: GameDefinition) -> Button:
 	stack.add_child(BattleUI.label(game.display_name, 26))
 	stack.add_child(BattleUI.label(status, 22, BattleUI.MUTED))
 	return card
+
+
+func _make_tournament_entry() -> void:
+	var caption := "Tournament"
+	if TournamentManager.has_unfinished():
+		caption = "Resume Tournament"
+	elif TournamentManager.active != null:
+		caption = "View Tournament Results"
+	var card := BattleUI.button("", SceneRouter.open_tournament, &"CoralButton")
+	card.name = &"OpenTournament"
+	card.custom_minimum_size.y = 100
+	card.accessibility_name = caption
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.add_child(row)
+	row.add_child(GameIcon.new(&"trophy", 76))
+	var labels := VBoxContainer.new()
+	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	labels.alignment = BoxContainer.ALIGNMENT_CENTER
+	labels.add_theme_constant_override("separation", 0)
+	row.add_child(labels)
+	labels.add_child(BattleUI.label(caption, 32))
+	if caption == "Tournament":
+		labels.add_child(BattleUI.label("Multiple games. One champion.", 21, BattleUI.NAVY))
+	body.add_child(card)
+	if TournamentManager.active != null and not TournamentManager.has_unfinished():
+		var fresh := BattleUI.button("New Tournament",
+			SceneRouter.show_tournament.bind(SceneRouter.CupPage.SETUP), &"QuietButton")
+		fresh.name = &"NewTournament"
+		body.add_child(fresh)

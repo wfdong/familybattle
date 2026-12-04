@@ -36,8 +36,13 @@
 - Release readiness **PASS**. The user reported all manual acceptance checks passed on physical iPhone and iPad. The checkpoint passed all 785 automated checks. [V0.6 acceptance record](MANUAL_TEST_PLAN.md#v06-release-acceptance-record)
 - V0.6 is ready to serve as the baseline for V0.7.
 
+## V0.7 stable checkpoint
+
+- Quick, Family, and Grand Cups reuse all six games with existing standalone modes, local recovery, and replay.
+- Release readiness **PASS**. All 1,024 automated checks passed, and the user reported passing all 58 manual acceptance items on physical iPhone and iPad. [V0.7 acceptance record](MANUAL_TEST_PLAN.md#v07-release-acceptance-record)
+- V0.7 is ready to serve as the baseline for V0.8.
+
 ## Future milestones
 
 - Review how Air Hockey feels when both players converge on the puck. Retain the targeted pursuit benchmark as a stress comparison for that review. [Benchmark methodology](MANUAL_TEST_PLAN.md#v06-automated-and-desktop-validation)
 - Add one local two-player mini-game at a time using the shared registry, session, rules and results.
-- Add local tournaments once the game lineup and common result format support them.

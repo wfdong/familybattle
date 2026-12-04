@@ -44,6 +44,8 @@ Family Battle gives two people on the same device a short, offline game they can
 - Assistance stays fixed during the match. Both humans keep control of their actions. Replay preserves help, and Change Assistance returns to the setup. A new standard game starts with standard rules.
 - The game remains offline and the selection stores no personal profiles or age information.
 
-## Future scope
+## V0.7
 
-Local tournaments are reserved for a future version.
+- Offer offline Quick, Family, and Grand Cups using 3, 5, or 6 unique eligible games. Preview and reshuffle the complete order before Start. Use one fixed difficulty or Family assistance configuration per cup.
+- Award 3 tournament points per match win and 1 per player for a draw. Require an explicit next-game action. Equal final scores give Joint Champions in local player modes or a Tournament Draw in solo mode.
+- Save completed results locally, restart an interrupted match after relaunch, and support confirmed abandonment. Championship replay starts a fresh cup with the same configuration and order.

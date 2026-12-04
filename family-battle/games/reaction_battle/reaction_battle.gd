@@ -28,8 +28,11 @@ func _ready() -> void:
 	if session != null and session.family != null:
 		rules = ReactionBattleRules.new(session.family)
 	if solo():
-		cpu = ReactionBattleAI.new(session.difficulty)
-	_rng.randomize()
+		cpu = ReactionBattleAI.new(session.difficulty, tournament_ai_seed())
+	if session != null and session.is_tournament():
+		_rng.seed = session.tournament_seed("reaction")
+	else:
+		_rng.randomize()
 	var padding := BattleUI.inset(content, 20, 20)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 12)
@@ -81,7 +84,7 @@ func _make_center() -> VBoxContainer:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(buttons)
-	_menu = BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")
+	_menu = game_menu_button()
 	_menu.name = &"MainMenu"
 	_action = BattleUI.button("Start", _start_round, &"CoralButton")
 	_action.name = &"RoundAction"
@@ -167,7 +170,7 @@ func _exit_tree() -> void:
 
 func _show_match_result(result: GameResult) -> void:
 	if is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.show_results(result)
+		SceneRouter.show_results(result, session)
 
 
 func _update_controls() -> void:

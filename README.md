@@ -1,6 +1,6 @@
 # Family Battle
 
-Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.6.0 includes six offline games with 1 Player, 2 Players, and Family Mode.
+Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.7.0 adds offline tournaments across the six mini-games in 1 Player, 2 Players, and Family Mode.
 
 ## Requirements
 
@@ -24,6 +24,10 @@ Choose a game, then **1 Player**, **2 Players**, or **Family Mode**. Choose **Ea
 
 In **Family Mode**, choose which player receives assistance, choose **A Little Help**, **More Help**, or **Super Help**, and read the game-specific preview before pressing **Start**. A star marks the assisted player during the match. **Play Again** keeps the selection and **Change Assistance** returns to setup.
 
+Choose **Tournament** on the home screen to play a Quick Cup (3 games), Family Cup (5 games), or Grand Cup (6 games). Pick a mode, review the game order, and reshuffle before starting if you like. A match win earns 3 cup points and a draw earns 1 each. Use **View Standings** after a match and **Next Game** when you are ready.
+
+**Save and Exit** keeps completed results on the device. Reopen **Resume Tournament** after interruption. A match interrupted by closing the app or saving and exiting restarts from its opening state. Normal backgrounding uses the existing in-game pause. **Play Again** on the championship screen starts a fresh cup with the same settings and sequence. [Tournament acceptance checklist](docs/MANUAL_TEST_PLAN.md#v07-iphone-and-ipad-acceptance)
+
 | Game | How to play |
 | --- | --- |
 | Tap Battle | After a three-second countdown, tap your side for ten seconds. Player 1 is on the bottom and Player 2 is on the top. High score wins. |
@@ -46,6 +50,8 @@ From the repository root:
 Set `GODOT_BIN` to override engine discovery. The script imports resources, runs deterministic unit and scene-integration checks, and exits nonzero on a failed check, engine error or missing completion summary. For a standalone startup smoke test, run `godot --headless --path family-battle --quit-after 120`.
 
 ## Release status
+
+V0.7 release readiness is **PASS**. The user reported passing all 58 manual acceptance items on physical iPhone and iPad. The release checkpoint passed all 1,024 automated checks. [V0.7 acceptance record](docs/MANUAL_TEST_PLAN.md#v07-release-acceptance-record)
 
 V0.6 release readiness is **PASS**. The user reported that all manual acceptance checks passed on physical iPhone and iPad, including the Fishing Battle computer cutoff at 45 seconds. The release checkpoint passed all 785 automated checks. [V0.6 acceptance record](docs/MANUAL_TEST_PLAN.md#v06-release-acceptance-record) · [Godot macOS screenshots](docs/screenshots/v0.6/)
 

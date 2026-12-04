@@ -34,7 +34,7 @@ func _ready() -> void:
 	if session != null and session.family != null:
 		physics = SumoPhysics.new(session.family)
 	if solo():
-		cpu = SumoAI.new(session.difficulty)
+		cpu = SumoAI.new(session.difficulty, tournament_ai_seed())
 	var padding := BattleUI.inset(content, 18, 12)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
@@ -63,7 +63,7 @@ func _ready() -> void:
 	footer.add_child(_timer)
 	_pause = BattleUI.button("Pause", _pause_match, &"QuietButton")
 	_pause.name = &"Pause"
-	_menu = BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")
+	_menu = game_menu_button()
 	_menu.name = &"MainMenu"
 	for button in [_pause, _menu]:
 		button.custom_minimum_size.x = 190

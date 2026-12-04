@@ -67,3 +67,9 @@ For V0.4, the user reported passing all 55 items on the user-facing manual check
 For V0.5, the user reported successful overall physical iPhone and iPad validation. The individual Fishing Battle computer cutoff check was still open at that checkpoint. [V0.5 acceptance record](MANUAL_TEST_PLAN.md#v05-release-acceptance-record)
 
 For V0.6, the user reported that all manual acceptance checks passed on physical iPhone and iPad, including the Fishing Battle computer cutoff. [V0.6 acceptance record](MANUAL_TEST_PLAN.md#v06-release-acceptance-record)
+
+## V0.7 device build
+
+Export with the matching Godot 4.7.2 iOS templates. Verify marketing version and build version show `0.7.0` in the newly generated Xcode target. The preset inherits the project version. When testing relaunch recovery, stop and reopen the installed app without deleting it or clearing its local data. [V0.7 device acceptance](MANUAL_TEST_PLAN.md#v07-iphone-and-ipad-acceptance)
+
+At the V0.7 checkpoint, the current local Xcode export used `0.7.0` for both marketing and build versions in Debug and Release. The user reported all 58 manual checks passed on physical iPhone and iPad. [V0.7 acceptance record](MANUAL_TEST_PLAN.md#v07-release-acceptance-record)

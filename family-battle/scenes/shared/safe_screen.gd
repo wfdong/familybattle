@@ -63,3 +63,13 @@ func _apply_safe_area() -> void:
 		content.offset_bottom = clampf(safe_end.y, 0.0, size.y) - size.y
 	else:
 		content.set_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func tournament_ai_seed() -> Variant:
+	return session.tournament_seed("computer") if session != null and session.is_tournament() else null
+
+
+func game_menu_button(pause_before_exit: Callable = Callable()) -> Button:
+	if session != null and session.is_tournament():
+		return BattleUI.button("Exit Cup", SceneRouter.confirm_tournament_exit.bind(pause_before_exit), &"QuietButton")
+	return BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")

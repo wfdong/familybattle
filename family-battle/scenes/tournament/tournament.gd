@@ -1,0 +1,274 @@
+extends MenuPage
+
+var _random := RandomNumberGenerator.new()
+var _controls: VBoxContainer
+var _error: Label
+
+
+func _ready() -> void:
+	super._ready()
+	_random.randomize()
+	match SceneRouter.cup_page:
+		SceneRouter.CupPage.SETUP:
+			_build_setup()
+		SceneRouter.CupPage.PREVIEW:
+			_build_preview()
+		SceneRouter.CupPage.STANDINGS:
+			_build_standings()
+		SceneRouter.CupPage.FINAL:
+			_build_final()
+
+
+func _build_setup() -> void:
+	body.add_child(GameIcon.new(&"trophy", 102))
+	add_heading("Tournament", "Choose a cup and how to play.")
+	_controls = VBoxContainer.new()
+	_controls.add_theme_constant_override("separation", 14)
+	body.add_child(_controls)
+	_setup_choices()
+	_add_error()
+	_action("Preview Games", _preview_games, &"PreviewGames")
+	add_menu_button()
+
+
+func _setup_choices() -> void:
+	for child in _controls.get_children():
+		_controls.remove_child(child)
+		child.queue_free()
+	_choices("Cup Length", ["Quick Cup · 3", "Family Cup · 5", "Grand Cup · 6"], int(SceneRouter.cup_type),
+		func(index: int) -> void: SceneRouter.cup_type = index as TournamentConfig.Cup)
+	_choices("Gameplay Mode", TournamentConfig.MODE_TITLES, int(SceneRouter.cup_mode),
+		func(index: int) -> void: SceneRouter.cup_mode = index as GameMode.Kind)
+	if SceneRouter.cup_mode == GameMode.Kind.SINGLE_PLAYER:
+		_choices("Computer Difficulty", AiDifficulty.LABELS, int(SceneRouter.cup_difficulty),
+			func(index: int) -> void: SceneRouter.cup_difficulty = index as AiDifficulty.Level)
+	elif SceneRouter.cup_mode == GameMode.Kind.FAMILY:
+		_choices("Who Gets Help?", ["Player 1", "Player 2"], SceneRouter.cup_assisted - 1,
+			func(index: int) -> void: SceneRouter.cup_assisted = index + 1)
+		_choices("Assistance", FamilyModeConfig.TITLES, int(SceneRouter.cup_help),
+			func(index: int) -> void: SceneRouter.cup_help = index as FamilyModeConfig.Level)
+
+
+func _choices(title: String, options: Array, selected: int, choose: Callable) -> void:
+	_controls.add_child(BattleUI.label(title, 25))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_controls.add_child(row)
+	var group := ButtonGroup.new()
+	for index in options.size():
+		var caption: String = options[index]
+		var button := BattleUI.button(caption, _choose.bind(choose, index), &"QuietButton")
+		button.name = StringName(title.replace(" ", "").replace("?", "") + str(index))
+		button.toggle_mode = true
+		button.button_group = group
+		button.set_pressed_no_signal(index == selected)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 22)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.accessibility_name = caption
+		if index == selected:
+			button.text = "✓ " + caption
+		row.add_child(button)
+
+
+func _choose(choose: Callable, index: int) -> void:
+	choose.call(index)
+	var focused := get_viewport().gui_get_focus_owner()
+	var focused_name := focused.name if focused != null else &""
+	_refresh_choices.call_deferred(focused_name)
+
+
+func _refresh_choices(focused_name: StringName) -> void:
+	_setup_choices()
+	if focused_name != &"":
+		var replacement := _controls.find_child(focused_name, true, false) as Button
+		if replacement != null:
+			replacement.grab_focus()
+
+
+func _config() -> TournamentConfig:
+	match SceneRouter.cup_mode:
+		GameMode.Kind.SINGLE_PLAYER:
+			return TournamentConfig.new(SceneRouter.cup_type, SceneRouter.cup_mode, SceneRouter.cup_difficulty)
+		GameMode.Kind.FAMILY:
+			return TournamentConfig.new(SceneRouter.cup_type, SceneRouter.cup_mode, AiDifficulty.Level.NONE, SceneRouter.cup_assisted, SceneRouter.cup_help)
+	return TournamentConfig.new(SceneRouter.cup_type, SceneRouter.cup_mode)
+
+
+func _preview_games() -> void:
+	var games := TournamentConfig.sequence(_config(), AppState.registry, _random)
+	if games.is_empty():
+		_show_error("There aren’t enough games available for this cup.")
+		return
+	SceneRouter.cup_preview = games
+	SceneRouter.show_tournament(SceneRouter.CupPage.PREVIEW)
+
+
+func _build_preview() -> void:
+	add_heading(TournamentConfig.TITLES[SceneRouter.cup_type], _config().description())
+	_controls = VBoxContainer.new()
+	body.add_child(_controls)
+	_render_preview()
+	_add_error()
+	_action("Start Tournament", _start, &"StartTournament")
+	_action("Reshuffle Games", _reshuffle, &"Reshuffle", &"QuietButton")
+	_action("Back to Setup", SceneRouter.show_tournament.bind(SceneRouter.CupPage.SETUP),
+		&"BackToSetup", &"QuietButton")
+
+
+func _render_preview() -> void:
+	for child in _controls.get_children():
+		_controls.remove_child(child)
+		child.queue_free()
+	for index in SceneRouter.cup_preview.size():
+		_game_row(_controls, SceneRouter.cup_preview[index], "%d." % (index + 1))
+
+
+func _reshuffle() -> void:
+	var games := TournamentConfig.sequence(_config(), AppState.registry, _random)
+	if games.is_empty():
+		_show_error("There aren’t enough games available for this cup.")
+		return
+	SceneRouter.cup_preview = games
+	_render_preview()
+
+
+func _start() -> void:
+	if TournamentManager.start(_config(), SceneRouter.cup_preview) != OK:
+		_show_error("Couldn’t start the cup. Check device storage and try again.")
+		return
+	if SceneRouter.launch_tournament_game() != OK:
+		SceneRouter.show_tournament(SceneRouter.CupPage.STANDINGS)
+
+
+func _build_standings() -> void:
+	var cup := TournamentManager.active
+	if cup == null:
+		SceneRouter.show_main_menu.call_deferred()
+		return
+	add_heading(TournamentConfig.TITLES[cup.config.cup], cup.config.description())
+	_summary(cup)
+	var progress := ProgressBar.new()
+	progress.max_value = cup.games().size()
+	progress.value = cup.index()
+	progress.show_percentage = false
+	progress.custom_minimum_size.y = 24
+	progress.accessibility_name = "%d of %d games completed" % [cup.index(), cup.games().size()]
+	body.add_child(progress)
+	body.add_child(BattleUI.label(progress.accessibility_name, 24, BattleUI.MUTED))
+	_history(cup)
+	var interrupted := cup.status == TournamentSession.Status.IN_PROGRESS
+	if interrupted:
+		_wrapped("Your current game will restart from the beginning.")
+	_game_row(body, cup.next_game(), "Next up")
+	_add_error()
+	if TournamentManager.save_error != OK:
+		_show_error("Couldn’t open the next game. Check device storage and try again.")
+	_action("Restart Current Game" if interrupted else "Next Game", _next, &"NextGame")
+	_action("Exit Tournament", SceneRouter.confirm_tournament_exit, &"ExitTournament", &"QuietButton")
+
+
+func _build_final() -> void:
+	var cup := TournamentManager.active
+	if cup == null:
+		SceneRouter.show_main_menu.call_deferred()
+		return
+	var trophy := GameIcon.new(&"trophy", 134)
+	body.add_child(trophy)
+	trophy.modulate.a = 0.65
+	trophy.create_tween().tween_property(trophy, "modulate:a", 1.0, 0.35)
+	var title := _wrapped(cup.headline(), 49)
+	title.add_theme_color_override("font_color", BattleUI.NAVY)
+	_wrapped("%s · %s" % [TournamentConfig.TITLES[cup.config.cup], cup.config.description()])
+	_summary(cup)
+	_history(cup)
+	_add_error()
+	_action("Play Again", _replay, &"ReplayCup")
+	_action("New Tournament", SceneRouter.show_tournament.bind(SceneRouter.CupPage.SETUP),
+		&"NewTournament", &"QuietButton")
+	add_menu_button()
+
+
+func _summary(cup: TournamentSession) -> void:
+	var score := cup.points()
+	var totals := cup.counts()
+	var row := HBoxContainer.new()
+	body.add_child(row)
+	for player in [1, 2]:
+		var panel := PanelContainer.new()
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		panel.add_theme_stylebox_override("panel", BattleUI.box(
+			BattleUI.CORAL_LIGHT if player == 1 else BattleUI.SKY_LIGHT, 26, BattleUI.NAVY, 2))
+		row.add_child(panel)
+		var padding := BattleUI.inset(panel, 10, 11)
+		var stack := VBoxContainer.new()
+		padding.add_child(stack)
+		stack.add_child(BattleUI.label(cup.config.player_name(player), 25))
+		stack.add_child(BattleUI.label("%d pts" % (score.x if player == 1 else score.y), 46))
+		var stats := "Won %d · Lost %d · Drawn %d" % [
+			totals.x if player == 1 else totals.y, totals.y if player == 1 else totals.x, totals.z]
+		var caption := BattleUI.label(stats, 19)
+		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stack.add_child(caption)
+
+
+func _history(cup: TournamentSession) -> void:
+	for result in cup.rounds():
+		var outcome := "Draw" if int(result.winner) == GameResult.Winner.DRAW \
+			else "%s wins" % cup.config.player_name(int(result.winner))
+		_game_row(body, result.game, "%s · %d–%d" % [outcome, int(result.one), int(result.two)])
+
+
+func _game_row(parent: VBoxContainer, game_id: StringName, detail: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	row.add_child(GameIcon.new(game_id, 50))
+	var game := AppState.registry.find(game_id)
+	if game == null:
+		return
+	var label := BattleUI.label("%s  ·  %s" % [game.display_name, detail], 25)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(label)
+
+
+func _wrapped(message: String, font_size := 24) -> Label:
+	var label := BattleUI.label(message, font_size, BattleUI.MUTED)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(label)
+	return label
+
+
+func _add_error() -> void:
+	_error = _wrapped("")
+	_error.name = &"TournamentError"
+	_error.hide()
+
+
+func _show_error(message: String) -> void:
+	_error.text = message
+	_error.show()
+
+
+func _action(caption: String, callback: Callable, id: StringName, style := &"CoralButton") -> void:
+	var button := BattleUI.button(caption, callback, style)
+	button.name = id
+	body.add_child(button)
+
+
+func _next() -> void:
+	if SceneRouter.launch_tournament_game() != OK and is_inside_tree():
+		_show_error("Couldn’t open the next game. Check device storage and try again.")
+
+
+func _replay() -> void:
+	var cup := TournamentManager.active
+	if cup == null:
+		return
+	if TournamentManager.start(cup.config, cup.games()) != OK:
+		_show_error("Couldn’t save a fresh cup. Check device storage and try again.")
+		return
+	SceneRouter.show_tournament(SceneRouter.CupPage.STANDINGS)

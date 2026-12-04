@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0
+
+### Stable release checkpoint
+
+- Release readiness **PASS**. The user reported that all 58 manual acceptance items passed on physical iPhone and iPad.
+- Godot 4.7.2 passed all 1,024 automated checks, including 157 tournament orchestration scenarios and integration across all six games. Headless import and 120-frame startup passed. The macOS recovery probe passed all seven phases across six forced process exits. [V0.7 acceptance record](docs/MANUAL_TEST_PLAN.md#v07-release-acceptance-record)
+
+### Changes
+
+- Added offline Quick, Family, and Grand Cups with a sequence preview and pre-start reshuffle. Existing solo, local two-player, and Family Mode settings apply to every match in the cup.
+- Added standings, championship results, replay, and local recovery. Completed match results survive relaunch. Interrupted matches restart with the same slot-specific seeds. Cup points use 3 for a win and 1 per player for a draw.
+- Independent review tightened scene routing, rejected inconsistent saved attempt identifiers, and refreshed the result screen after a successful background retry.
+- Exit confirmation accepts each action once and restores focus on dismissal.
+- Added tournament simulation, persistence, and production-scene coverage. [V0.7 manual test plan](docs/MANUAL_TEST_PLAN.md#v07-iphone-and-ipad-acceptance)
+
 ## 0.6.0
 
 ### Stable release checkpoint

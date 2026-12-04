@@ -30,7 +30,7 @@ func _ready() -> void:
 	if session != null and session.family != null:
 		rules = FishingRules.new(session.family)
 	if solo():
-		cpu = FishingAI.new(session.difficulty)
+		cpu = FishingAI.new(session.difficulty, tournament_ai_seed())
 	var pad := BattleUI.inset(content, 18, 12)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 10)
@@ -86,7 +86,7 @@ func _make_status() -> VBoxContainer:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	status.add_child(buttons)
-	_menu = BattleUI.button("Main Menu", SceneRouter.show_main_menu, &"QuietButton")
+	_menu = game_menu_button()
 	_menu.name = &"MainMenu"
 	_action = BattleUI.button("Start", _action_pressed, &"CoralButton")
 	_action.name = &"RoundAction"
@@ -102,7 +102,8 @@ func _action_pressed() -> void:
 	if not can_interact():
 		return
 	if rules.state == State.READY:
-		rules.start(match_seed.call())
+		var seed_value: int = session.tournament_seed("fishing") if session != null and session.is_tournament() else match_seed.call()
+		rules.start(seed_value)
 		AudioManager.play(AudioManager.Cue.COUNTDOWN)
 	elif not rules.resume():
 		return
