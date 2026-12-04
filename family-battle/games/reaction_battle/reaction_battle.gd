@@ -21,6 +21,8 @@ var _detail: Label
 var _action: Button
 var _menu: Button
 var _rng := RandomNumberGenerator.new()
+var _one_fx: GameplayFX
+var _two_fx: GameplayFX
 
 
 func _ready() -> void:
@@ -42,6 +44,8 @@ func _ready() -> void:
 	stack.add_child(_two_zone)
 	stack.add_child(_make_center())
 	stack.add_child(_one_zone)
+	_one_fx = GameplayFX.attach(_one_zone)
+	_two_fx = GameplayFX.attach(_two_zone)
 	_update_controls()
 
 
@@ -51,7 +55,7 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	zone.custom_minimum_size.y = 178
-	zone.add_theme_stylebox_override("panel", BattleUI.box(fill, 36, BattleUI.NAVY, 3))
+	zone.add_theme_stylebox_override("panel", BattleUI.surface(fill, fill.darkened(0.19), 36, 5))
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(center)
@@ -59,7 +63,7 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	labels.add_theme_constant_override("separation", 0)
 	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	labels.add_child(BattleUI.label(player_caption(player), 27))
-	var score := BattleUI.label("0", 105)
+	var score := BattleUI.display("0", 98)
 	labels.add_child(score)
 	if player == 2:
 		_two_score = score
@@ -76,7 +80,7 @@ func _make_center() -> VBoxContainer:
 	_light = TrafficLight.new()
 	_light.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	center.add_child(_light)
-	_heading = BattleUI.label("", 46)
+	_heading = BattleUI.display("", 47)
 	_detail = BattleUI.label("", 26, BattleUI.MUTED)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	center.add_child(_heading)
@@ -92,6 +96,7 @@ func _make_center() -> VBoxContainer:
 	_action.custom_minimum_size.x = 252
 	buttons.add_child(_menu)
 	buttons.add_child(_action)
+	motion_controls([_menu, _action])
 	return center
 
 
@@ -122,11 +127,11 @@ func _process(_delta: float) -> void:
 	if rules.state == State.GO:
 		if cpu != null:
 			cpu.see_green(now)
-		AudioManager.play(AudioManager.Cue.START)
+		# Keep the go signal visual-only. Audio must not lead the visible frame.
 	elif rules.state == State.ROUND_RESULT or rules.state == State.MATCH_RESULT:
 		if cpu != null:
 			cpu.clear()
-		AudioManager.play(AudioManager.Cue.FINISH)
+		AudioManager.play(AudioManager.Cue.DRAW if rules.round_winner == Player.NONE else AudioManager.Cue.WIN)
 		AudioManager.vibrate_round_end()
 		if rules.state == State.MATCH_RESULT:
 			var result := rules.result()
@@ -142,8 +147,9 @@ func _input(event: InputEvent) -> void:
 	var phase := rules.signal_state
 	var live := phase == State.WAIT or phase == State.ARMED or phase == State.GO
 	var player := touch_router.route(event, _one_zone.get_global_rect(), _two_zone.get_global_rect(), live, not solo())
-	if player != Player.NONE:
-		rules.press(player, at)
+	if player != Player.NONE and rules.press(player, at) and phase == State.GO:
+		var effect := _one_fx if player == Player.ONE else _two_fx
+		effect.burst(effect.size * 0.5, BattleUI.SUCCESS.darkened(0.18), 74.0)
 
 
 func _submit_cpu(now: int) -> void:
@@ -160,6 +166,8 @@ func _pause_match() -> void:
 		cpu.clear()
 	if rules.interrupt():
 		AudioManager.stop()
+		_one_fx.clear()
+		_two_fx.clear()
 
 
 func _exit_tree() -> void:
@@ -185,7 +193,7 @@ func _update_controls() -> void:
 		State.READY:
 			_heading.text = "Reaction Battle"
 			_detail.text = "Wait for green. First to 3 points wins."
-			_action.text = "Start"
+			BattleUI.set_button_caption(_action, "Start")
 		State.WAIT:
 			_heading.text = "WAIT"
 			_detail.text = "Keep your fingers off the screen."
@@ -198,7 +206,7 @@ func _update_controls() -> void:
 		State.PAUSED:
 			_heading.text = "Round interrupted"
 			_detail.text = "Your scores are saved for this match."
-			_action.text = "Restart Round"
+			BattleUI.set_button_caption(_action, "Restart Round")
 		State.ROUND_RESULT, State.MATCH_RESULT:
 			_heading.text = "Draw!"
 			if rules.round_winner != Player.NONE:
@@ -208,7 +216,7 @@ func _update_controls() -> void:
 			if rules.outcome == Outcome.TIMEOUT:
 				_heading.text = "Time’s up!"
 			_detail.text = _result_summary()
-			_action.text = "Replay Round" if rules.outcome == Outcome.TIMEOUT else "Next Round"
+			BattleUI.set_button_caption(_action, "Replay Round" if rules.outcome == Outcome.TIMEOUT else "Next Round")
 
 
 func _result_summary() -> String:
@@ -236,18 +244,23 @@ func _result_summary() -> String:
 
 class TrafficLight extends Control:
 	var phase: ReactionBattleRules.State = State.READY
+	var _housing := BattleUI.surface(BattleUI.NAVY, Color("#142437"), 30, 5)
+	const PHASES := [State.WAIT, State.ARMED, State.GO]
+	const COLORS := [Color("#ff967e"), BattleUI.GOLD, Color("#8eecad")]
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(222, 68)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		draw_style_box(BattleUI.box(BattleUI.NAVY, 34), Rect2(Vector2.ZERO, size))
+		draw_style_box(_housing, Rect2(Vector2.ZERO, size))
 		for index in 3:
 			var pt := Vector2(43 + index * 68, 34)
-			var on: bool = phase == [State.WAIT, State.ARMED, State.GO][index]
-			var color: Color = [Color("#ff8774"), BattleUI.GOLD, Color("#78e1a6")][index]
-			draw_circle(pt, 23.0, color if on else Color("#414864"), true, -1.0, true)
+			var on: bool = phase == PHASES[index]
+			var color: Color = COLORS[index]
+			draw_circle(pt, 28.0, Color("#172337"), true, -1.0, true)
+			draw_circle(pt, 23.0, color if on else Color("#45516b"), true, -1.0, true)
+			draw_arc(pt, 19.0, 3.35, 5.35, 14, color.lightened(0.5) if on else Color("#5d6b83"), 2.0, true)
 			if not on:
 				continue
 			match index:

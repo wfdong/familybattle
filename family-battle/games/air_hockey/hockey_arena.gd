@@ -3,7 +3,7 @@ extends Control
 
 const C := preload("res://games/air_hockey/air_hockey_config.gd")
 const Player := GameSession.Player
-const ICE := Color("#e6f4f9")
+const ICE := Color("#effbff")
 const MARKING := Color("#96bdca")
 const STEEL := Color("#48627a")
 const CORAL_INK := Color("#a44235")
@@ -11,7 +11,7 @@ const BLUE_INK := Color("#236d9c")
 
 var physics: AirHockeyPhysics
 var controls: HockeyInput
-var _surface := BattleUI.box(ICE)
+var _surface := BattleUI.box(ICE, 0)
 var _enclosure := BattleUI.box(Color("#cfe4ee"), 30, BattleUI.NAVY, 3)
 
 
@@ -42,12 +42,14 @@ func _draw() -> void:
 	_draw_paddle(physics.one, Player.ONE, BattleUI.CORAL, CORAL_INK)
 	_draw_paddle(physics.two, Player.TWO, BattleUI.SKY, BLUE_INK)
 	draw_circle(physics.puck, C.PUCK_RADIUS, BattleUI.NAVY, true, -1.0, true)
-	draw_arc(physics.puck, C.PUCK_RADIUS - 6, PI, TAU, 36, Color("#6c7a96"), 3, true)
+	draw_circle(physics.puck, C.PUCK_RADIUS - 4, Color("#344662"), true, -1, true)
+	draw_arc(physics.puck, C.PUCK_RADIUS - 5, PI + 0.18, TAU - 0.36, 32, Color("#91b4d6"), 3, true)
 	draw_circle(physics.puck, 5, BattleUI.PAPER, true, -1.0, true)
 
 
 func _draw_markings() -> void:
 	draw_line(Vector2(0, C.CENTER.y), Vector2(C.SIZE.x, C.CENTER.y), MARKING, 3.0, true)
+	draw_circle(C.CENTER, 102, Color("#daeff7"), true, -1.0, true)
 	draw_arc(C.CENTER, 104.0, 0, TAU, 64, MARKING, 3.0, true)
 	draw_circle(C.CENTER, 6.0, MARKING, true, -1.0, true)
 	for spot: Vector2 in [C.ONE_START, C.TWO_START]:
@@ -83,8 +85,10 @@ func _draw_paddle(point: Vector2, player: GameSession.Player, fill: Color, ink: 
 	if controls.controlled(player):
 		draw_circle(point, radius + 8.0, Color(ink, 0.45), false, 4.0, true)
 	draw_circle(point, radius, BattleUI.NAVY, true, -1.0, true)
-	draw_circle(point, radius - 4.0, fill, true, -1.0, true)
-	draw_circle(point, 30, ink, false, 3.0, true)
+	draw_circle(point, radius - 4.0, fill.darkened(0.13), true, -1.0, true)
+	draw_circle(point - Vector2(0, 3), radius - 8.0, fill, true, -1.0, true)
+	draw_arc(point, radius - 10, 3.5, 5.45, 24, fill.lightened(0.65), 4.0, true)
+	draw_circle(point, radius * 0.55, ink, false, 3.0, true)
 	draw_circle(point, 7, BattleUI.PAPER, true, -1.0, true)
 	if player == Player.TWO:
 		draw_circle(point - Vector2(17, 0), 4, BattleUI.PAPER, true, -1.0, true)

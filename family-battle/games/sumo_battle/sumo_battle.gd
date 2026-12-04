@@ -27,6 +27,7 @@ var _pause: Button
 var _menu: Button
 var _debt := 0.0
 var _contact_cooldown := 0
+var _ring_fx: GameplayFX
 
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_arena = SumoArena.new()
 	_arena.rules = rules
 	_arena.physics = physics
+	_ring_fx = GameplayFX.attach(_arena)
 	_arena.name = &"Arena"
 	field.add_child(_arena)
 	_arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -65,6 +67,7 @@ func _ready() -> void:
 	_pause.name = &"Pause"
 	_menu = game_menu_button()
 	_menu.name = &"MainMenu"
+	motion_controls([_pause, _menu])
 	for button in [_pause, _menu]:
 		button.custom_minimum_size.x = 190
 		footer.add_child(button)
@@ -124,6 +127,7 @@ func _make_overlay(field: Control) -> void:
 	_overlay_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_action = BattleUI.button("Start", _action_pressed, &"CoralButton")
 	_action.name = &"RoundAction"
+	motion_controls([_action])
 	column.add_child(_overlay_title)
 	column.add_child(_overlay_hint)
 	column.add_child(_action)
@@ -150,11 +154,13 @@ func _physics_process(delta: float) -> void:
 		if rules.state == State.MATCH_RESULT:
 			_debt = 0.0
 			break
-	_redraw()
+	_arena.queue_redraw()
 
 
 func _step() -> void:
 	var previous := rules.state
+	var previous_second := _visible_second()
+	var previous_tactic := int(cpu.tactic) if cpu != null else -1
 	if previous == State.PLAYING:
 		var two_move := controls.movement(Player.TWO)
 		if cpu != null:
@@ -163,11 +169,14 @@ func _step() -> void:
 		rules.step(physics.one, physics.two)
 		_contact_cooldown = maxi(_contact_cooldown - 1, 0)
 		if physics.collided and _contact_cooldown == 0 and rules.state == State.PLAYING:
-			AudioManager.play(AudioManager.Cue.PUCK_WALL)
+			AudioManager.play(AudioManager.Cue.SUMO_CONTACT)
+			_ring_fx.burst(_arena.size * 0.5 + (physics.one + physics.two) * 0.5 * _arena.arena_scale(),
+				Color("#9d683e"), 43.0)
 			_contact_cooldown = 14
 	else:
 		rules.advance_intermission()
-	if rules.state != previous:
+	var transitioned := rules.state != previous
+	if transitioned:
 		match rules.state:
 			State.COUNTDOWN:
 				physics.reset()
@@ -178,11 +187,18 @@ func _step() -> void:
 				AudioManager.play(AudioManager.Cue.START)
 			State.ROUND_RESULT, State.MATCH_RESULT:
 				controls.clear()
-				AudioManager.play(AudioManager.Cue.FINISH)
+				var ended_in_draw := rules.outcome == Outcome.TIMEOUT or rules.outcome == Outcome.DOUBLE_EXIT
+				AudioManager.play(AudioManager.Cue.DRAW if ended_in_draw else AudioManager.Cue.RING_OUT)
+				if not ended_in_draw:
+					var out := physics.two if rules.outcome == Outcome.ONE_WINS else physics.one
+					_ring_fx.burst(_arena.size * 0.5 + out * _arena.arena_scale(), BattleUI.GOLD, 60.0)
 				AudioManager.vibrate_round_end()
 				if rules.state == State.MATCH_RESULT:
 					show_match_result.call_deferred(rules.result())
-	_update_controls()
+		_stick_one.queue_redraw()
+		_stick_two.queue_redraw()
+	if transitioned or previous_second != _visible_second() or (cpu != null and previous_tactic != int(cpu.tactic)):
+		_update_controls()
 
 
 func _input(event: InputEvent) -> void:
@@ -198,6 +214,7 @@ func _pause_match() -> void:
 		if cpu != null:
 			cpu.reset()
 		AudioManager.stop()
+		_ring_fx.clear()
 		_update_controls()
 		_redraw()
 
@@ -212,12 +229,20 @@ func _redraw() -> void:
 	_stick_two.queue_redraw()
 
 
+func _visible_second() -> int:
+	if rules.state == State.COUNTDOWN:
+		return ceili(float(rules.remaining) / C.HZ)
+	return ceili(float(C.ROUND_TICKS - rules.active_ticks) / C.HZ)
+
+
 func _update_controls() -> void:
 	_one_score.text = "%s    %d" % [player_caption(1), rules.one_score]
 	_two_score.text = "%s    %d" % [player_caption(2), rules.two_score]
 	if _cpu_status != null:
 		_cpu_status.text = CPU_CAPTIONS[cpu.tactic] if rules.state == State.PLAYING else ""
 	_timer.text = "%d s" % ceili(float(C.ROUND_TICKS - rules.active_ticks) / C.HZ)
+	if rules.state == State.PLAYING and rules.active_ticks >= C.SHRINK_START:
+		_timer.text += " · Ring shrinking"
 	_overlay.visible = rules.state != State.PLAYING
 	_action.visible = rules.state in [State.READY, State.PAUSED]
 	_action.disabled = not can_interact()
@@ -227,14 +252,14 @@ func _update_controls() -> void:
 		State.READY:
 			_overlay_title.text = "Sumo Battle"
 			_overlay_hint.text = "Drag your joystick to push your rival out of the ring. First to 3 wins."
-			_action.text = "Start"
+			BattleUI.set_button_caption(_action, "Start")
 		State.COUNTDOWN:
-			_overlay_title.text = str(ceili(float(rules.remaining) / C.HZ))
+			_overlay_title.text = str(_visible_second())
 			_overlay_hint.text = "Get ready"
 		State.PAUSED:
 			_overlay_title.text = "Paused"
 			_overlay_hint.text = "The ring and timer are frozen."
-			_action.text = "Resume"
+			BattleUI.set_button_caption(_action, "Resume")
 		State.ROUND_RESULT, State.MATCH_RESULT:
 			if rules.outcome == Outcome.TIMEOUT or rules.outcome == Outcome.DOUBLE_EXIT:
 				_overlay_title.text = "Round draw"
@@ -260,9 +285,10 @@ class Stick extends Control:
 			return
 		var center := size * 0.5
 		var direction := controller.movement(player)
-		draw_circle(center, 64, Color("#eee4d2"), true, -1, true)
+		draw_circle(center, 64, Color("#f5e4ce"), true, -1, true)
 		draw_circle(center, 58, BattleUI.LINE, false, 4, true)
 		for axis: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			draw_circle(center + axis * 47, 3.5, BattleUI.MUTED, true, -1, true)
 		draw_circle(center + direction * 31, 31, BattleUI.NAVY, true, -1, true)
 		draw_circle(center + direction * 31, 27, accent, true, -1, true)
+		draw_arc(center + direction * 31, 21, 3.3, 5.5, 18, accent.lightened(0.65), 3, true)

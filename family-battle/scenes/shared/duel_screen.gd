@@ -8,6 +8,7 @@ var _application_focused := true
 
 func _ready() -> void:
 	super._ready()
+	tree_exiting.connect(AudioManager.stop)
 	# A scene loaded during a transition can miss an earlier OS notification.
 	_application_suspended = AppState.application_suspended
 	_application_focused = AppState.application_focused

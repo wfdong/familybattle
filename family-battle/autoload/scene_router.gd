@@ -216,7 +216,7 @@ func confirm_tournament_exit(pause_before_exit: Callable = Callable()) -> void:
 
 
 func show_tournament_error() -> void:
-	if get_tree().current_scene == null:
+	if get_tree().current_scene == null or _tournament_dialog_open():
 		return
 	_dialog("Couldn’t save the tournament",
 		"Check device storage and try again. Any previously saved progress is still available.",

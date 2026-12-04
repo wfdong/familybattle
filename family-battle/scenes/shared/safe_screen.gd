@@ -69,6 +69,11 @@ func tournament_ai_seed() -> Variant:
 	return session.tournament_seed("computer") if session != null and session.is_tournament() else null
 
 
+func motion_controls(buttons: Array[Button]) -> void:
+	for button in buttons:
+		BattleUI.motion_button(button)
+
+
 func game_menu_button(pause_before_exit: Callable = Callable()) -> Button:
 	if session != null and session.is_tournament():
 		return BattleUI.button("Exit Cup", SceneRouter.confirm_tournament_exit.bind(pause_before_exit), &"QuietButton")

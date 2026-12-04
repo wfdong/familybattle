@@ -175,3 +175,29 @@ TournamentManager owns one cup. It commits the next state before a scene opens. 
 TournamentSave writes schema 1 JSON at `user://tournament.json`. The record holds the cup ID, configuration, ordered game IDs, status, next slot index, latest launch attempt, and one ordered result per completed slot. Each result holds the cup ID, slot, game ID, attempt, outcome and raw scores. The current GameSession is in memory. Persisted points, timers, input events, live AI state and physics poses are excluded. Writes use a flushed sibling temporary file and a same-directory rename. Loading validates the committed file, checks that the latest attempt matches the most recently committed result between games or at completion, and discards unknown fields from accepted result records. An unreadable save stays on disk until explicitly discarded. An interrupted temporary write may leave a temporary file. Loading uses the last committed primary file.
 
 Normal focus and background notifications retain the live game scene and use its existing pause policy. Full relaunch after a launch commit restarts that slot, with a new attempt identity and the same deterministic gameplay and Computer seed streams. A committed result restores standings or the championship. If a result save fails, the result screen offers retry and blocks advancement or a direct return to the menu. When a background retry succeeds, the result screen refreshes on return. If the process ends before a successful result commit, the previous on-disk state remains the recovery point. The completed snapshot is retained for championship recovery and replaced atomically when the next cup starts. Confirmed abandonment removes the saved cup.
+
+## V0.8A presentation layer
+
+BattleUI owns the shared Theme, original card styling, typography, captions and scene-owned motion. MenuPage composes safe-area scrolling and the decorative geometry, while GameIcon and the two SVG illustrations provide lightweight artwork. Home, settings, setup, results and tournament flows reuse these components. Presentation effects change tint or opacity. The existing routes and tournament save operations execute independently of those effects.
+
+The Reduced Motion preference is stored in `user://settings.json` alongside the existing local feedback settings. Older files default Reduced Motion to off. [Design system](DESIGN_SYSTEM.md) · [Asset inventory](ASSET_INVENTORY.md)
+
+## V0.8B gameplay feedback
+
+GameplayFX owns a fixed pool of twelve accents per surface and at most one score pop. Pool slots are reused and the frame callback sleeps when idle. Rendering effects consume accepted actions and published solver outcomes. They ignore input, clear on pause and focus loss, and are freed with their scene. Reduced Motion replaces gameplay accents with stationary acknowledgement and skips board motion, ambient pond motion and confetti.
+
+AudioManager generates short mono PCM cues at startup and uses one playback voice. Tap audio and shared collision audio have separate playback caps. These checks happen after gameplay decisions. Audio stops on focus loss, suspension, leaving a match, and disabling sound. Selective haptics use Godot’s handheld API and the existing preference.
+
+Reaction Battle calls its usual rule advance before updating its accessible TAP label and traffic-light drawing state. The green lamp is solid from the first eligible draw. It has no start sound. The green callback timestamp and input timestamps are application measurements. Display refresh, compositor latency, and touch delivery can each affect the interval a player experiences. The displayed precision represents timestamp formatting. It does not establish measured hardware latency. Fishing uses its authoritative bite state for the immediate action label and bobber signal. Fish-specific presentation is gated on a successful catch.
+
+The results scene waits for tournament persistence to succeed before playing result feedback. SceneRouter and TournamentManager still own navigation and result commits. Visual effects can finish or be cancelled without changing either operation.
+
+## V0.8C shipping resources and HUD updates
+
+Fishing keeps its normal match advance and Computer callbacks. It refreshes its HUD when the visible second, match phase or fisher state changes, and immediately after accepted player and Computer actions. Sumo updates the HUD when the displayed second, phase or Computer tactic changes. It redraws joysticks on input and state transitions. The production physics loops and rule clocks use their existing paths.
+
+The iOS preset uses a pack filter for development fixtures and keeps the native icon and high-resolution storyboard images outside the shipping PCK. Godot still imports the runtime scene sources and the lightweight launch PNG. The local preset remains ignored and uses the existing signing configuration. Both exported packs boot and route to all six games. [iOS guide](IOS_BUILD_GUIDE.md#v08-ios-export)
+
+## V0.8 independent review
+
+Dynamic button captions update the visible text and accessible name together. Result-save failures share the existing tournament modal guard, so rapid retries cannot stack dialogs or detach focus from the retry action. The dialog surface is opaque while its content animates. Backgrounding and focus loss settle the completed Tic Tac Toe board and cancel celebration callbacks waiting on layout. These changes leave gameplay outcomes and tournament save order intact.

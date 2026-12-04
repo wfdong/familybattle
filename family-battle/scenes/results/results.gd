@@ -1,8 +1,12 @@
 extends MenuPage
 
+const MASCOTS := preload("res://assets/illustrations/mascots.svg")
+
 var _tournament_progress: Button
 var _tournament_save_hint: Label
 var _tournament_exit: Button
+var _celebration: GameplayFX
+var _celebrated := false
 
 
 func _ready() -> void:
@@ -22,6 +26,10 @@ func _ready() -> void:
 		subtitle += " · " + AiDifficulty.display_name(session.difficulty)
 	if session.family != null:
 		subtitle += " · Family Mode"
+	if not result is TicTacToeResult:
+		var art := BattleUI.illustration(MASCOTS, Vector2(0, 143))
+		body.add_child(art)
+		_celebration = GameplayFX.attach(art)
 	add_heading(headline, subtitle)
 	if session.family != null:
 		var help := BattleUI.label("★ Player %d · %s\n%s" % [
@@ -55,15 +63,18 @@ func _ready() -> void:
 		_tournament_progress = BattleUI.button("", _continue_tournament, &"CoralButton")
 		_tournament_progress.name = &"ViewTournament"
 		body.add_child(_tournament_progress)
+		BattleUI.motion_button(_tournament_progress)
 		_tournament_exit = BattleUI.button("Exit Tournament", SceneRouter.confirm_tournament_exit, &"QuietButton")
 		_tournament_exit.name = &"ExitTournament"
 		body.add_child(_tournament_exit)
 		_update_tournament_controls()
 		return
 
-	var again := BattleUI.button("Play Again", SceneRouter.play_again)
+	_present_result()
+	var again := BattleUI.button("Play Again", SceneRouter.play_again, &"CoralButton")
 	again.name = &"PlayAgain"
 	body.add_child(again)
+	BattleUI.motion_button(again)
 	if result is TicTacToeResult:
 		var reset := BattleUI.button(
 			"Reset Match", SceneRouter.start_game.bind(session.mode, session.difficulty, session.family), &"QuietButton"
@@ -88,13 +99,13 @@ func _ready() -> void:
 func _score_card(player: int, score: int, fill: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", BattleUI.box(fill, 32, BattleUI.NAVY, 3))
+	panel.add_theme_stylebox_override("panel", BattleUI.surface(fill))
 	var padding := BattleUI.inset(panel, 20, 26)
 	var labels := VBoxContainer.new()
 	labels.add_theme_constant_override("separation", 2)
 	padding.add_child(labels)
 	labels.add_child(BattleUI.label(player_name(player), 27))
-	labels.add_child(BattleUI.label(str(score), 74))
+	labels.add_child(BattleUI.display(str(score), 78))
 	return panel
 
 
@@ -119,3 +130,23 @@ func _update_tournament_controls() -> void:
 		_tournament_progress.text = "Retry Saving Result"
 	else:
 		_tournament_progress.text = "View Standings" if unfinished else "View Championship"
+
+	_tournament_progress.accessibility_name = _tournament_progress.text
+	if not pending:
+		_present_result()
+
+
+func _present_result() -> void:
+	if _celebrated:
+		return
+	_celebrated = true
+	tree_exiting.connect(AudioManager.stop)
+	var winner := AppState.result.winner
+	if _celebration != null:
+		var accent := BattleUI.GOLD
+		if winner == GameResult.Winner.PLAYER_ONE:
+			accent = BattleUI.CORAL
+		elif winner == GameResult.Winner.PLAYER_TWO:
+			accent = BattleUI.SKY
+		_celebration.celebrate(accent)
+	AudioManager.play(AudioManager.Cue.DRAW if winner == GameResult.Winner.DRAW else AudioManager.Cue.WIN)

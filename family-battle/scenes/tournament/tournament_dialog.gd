@@ -31,13 +31,14 @@ func _ready() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", BattleUI.box(BattleUI.PAPER, 28, BattleUI.NAVY, 3))
+	panel.name = &"DialogPanel"
+	panel.add_theme_stylebox_override("panel", BattleUI.surface(BattleUI.PAPER, BattleUI.DIALOG_LINE, 34, 12))
 	panel.custom_minimum_size.x = minf(580.0, get_parent_control().size.x - 56.0)
 	center.add_child(panel)
 	var padding := BattleUI.inset(panel, 26, 24)
 	var content := VBoxContainer.new()
 	padding.add_child(content)
-	var heading := BattleUI.label(title, 39)
+	var heading := BattleUI.display(title, 42)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(heading)
 	var detail := BattleUI.label(_message, 25, BattleUI.MUTED)
@@ -49,9 +50,10 @@ func _ready() -> void:
 		buttons.append(BattleUI.button(_cancel, _dismiss, &"QuietButton"))
 	buttons.append(BattleUI.button(_action, _confirm, &"CoralButton"))
 	if _offer_end:
-		buttons.append(BattleUI.button("End Tournament", _end, &"QuietButton"))
+		buttons.append(BattleUI.button("End Tournament", _end, &"DangerButton"))
 	for button in buttons:
 		content.add_child(button)
+		BattleUI.motion_button(button)
 	for index in buttons.size():
 		var button := buttons[index]
 		button.focus_next = button.get_path_to(buttons[(index + 1) % buttons.size()])
@@ -64,6 +66,7 @@ func _ready() -> void:
 	if previous != null:
 		_previous_focus = weakref(previous)
 	buttons[0].grab_focus()
+	BattleUI.reveal(content)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

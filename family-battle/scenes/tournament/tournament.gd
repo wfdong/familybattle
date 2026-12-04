@@ -20,7 +20,7 @@ func _ready() -> void:
 
 
 func _build_setup() -> void:
-	body.add_child(GameIcon.new(&"trophy", 102))
+	body.add_child(GameIcon.new(&"trophy", 115))
 	add_heading("Tournament", "Choose a cup and how to play.")
 	_controls = VBoxContainer.new()
 	_controls.add_theme_constant_override("separation", 14)
@@ -50,7 +50,9 @@ func _setup_choices() -> void:
 
 
 func _choices(title: String, options: Array, selected: int, choose: Callable) -> void:
-	_controls.add_child(BattleUI.label(title, 25))
+	var group_title := BattleUI.display(title, 25)
+	group_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_controls.add_child(group_title)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_controls.add_child(row)
@@ -69,6 +71,7 @@ func _choices(title: String, options: Array, selected: int, choose: Callable) ->
 		if index == selected:
 			button.text = "✓ " + caption
 		row.add_child(button)
+		BattleUI.motion_button(button)
 
 
 func _choose(choose: Callable, index: int) -> void:
@@ -121,7 +124,7 @@ func _render_preview() -> void:
 		_controls.remove_child(child)
 		child.queue_free()
 	for index in SceneRouter.cup_preview.size():
-		_game_row(_controls, SceneRouter.cup_preview[index], "%d." % (index + 1))
+		_game_row(_controls, SceneRouter.cup_preview[index], "", str(index + 1))
 
 
 func _reshuffle() -> void:
@@ -131,6 +134,7 @@ func _reshuffle() -> void:
 		return
 	SceneRouter.cup_preview = games
 	_render_preview()
+	BattleUI.reveal(_controls, BattleUI.SELECT_SECONDS)
 
 
 func _start() -> void:
@@ -148,6 +152,9 @@ func _build_standings() -> void:
 		return
 	add_heading(TournamentConfig.TITLES[cup.config.cup], cup.config.description())
 	_summary(cup)
+	if cup.index() > 0:
+		AudioManager.play(AudioManager.Cue.CUP_STEP)
+		tree_exiting.connect(AudioManager.stop)
 	var progress := ProgressBar.new()
 	progress.max_value = cup.games().size()
 	progress.value = cup.index()
@@ -160,7 +167,7 @@ func _build_standings() -> void:
 	var interrupted := cup.status == TournamentSession.Status.IN_PROGRESS
 	if interrupted:
 		_wrapped("Your current game will restart from the beginning.")
-	_game_row(body, cup.next_game(), "Next up")
+	_game_row(body, cup.next_game(), "Next up", "", true)
 	_add_error()
 	if TournamentManager.save_error != OK:
 		_show_error("Couldn’t open the next game. Check device storage and try again.")
@@ -175,10 +182,14 @@ func _build_final() -> void:
 		return
 	var trophy := GameIcon.new(&"trophy", 134)
 	body.add_child(trophy)
-	trophy.modulate.a = 0.65
-	trophy.create_tween().tween_property(trophy, "modulate:a", 1.0, 0.35)
-	var title := _wrapped(cup.headline(), 49)
-	title.add_theme_color_override("font_color", BattleUI.NAVY)
+	BattleUI.reveal(trophy)
+	GameplayFX.attach(trophy).celebrate(BattleUI.GOLD)
+	var points := cup.points()
+	AudioManager.play(AudioManager.Cue.DRAW if points.x == points.y else AudioManager.Cue.CHAMPION)
+	tree_exiting.connect(AudioManager.stop)
+	var title := BattleUI.display(cup.headline(), 52)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(title)
 	_wrapped("%s · %s" % [TournamentConfig.TITLES[cup.config.cup], cup.config.description()])
 	_summary(cup)
 	_history(cup)
@@ -197,14 +208,14 @@ func _summary(cup: TournamentSession) -> void:
 	for player in [1, 2]:
 		var panel := PanelContainer.new()
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		panel.add_theme_stylebox_override("panel", BattleUI.box(
-			BattleUI.CORAL_LIGHT if player == 1 else BattleUI.SKY_LIGHT, 26, BattleUI.NAVY, 2))
+		panel.add_theme_stylebox_override("panel", BattleUI.surface(
+			BattleUI.CORAL_LIGHT if player == 1 else BattleUI.SKY_LIGHT))
 		row.add_child(panel)
 		var padding := BattleUI.inset(panel, 10, 11)
 		var stack := VBoxContainer.new()
 		padding.add_child(stack)
 		stack.add_child(BattleUI.label(cup.config.player_name(player), 25))
-		stack.add_child(BattleUI.label("%d pts" % (score.x if player == 1 else score.y), 46))
+		stack.add_child(BattleUI.display("%d pts" % (score.x if player == 1 else score.y), 54))
 		var stats := "Won %d · Lost %d · Drawn %d" % [
 			totals.x if player == 1 else totals.y, totals.y if player == 1 else totals.x, totals.z]
 		var caption := BattleUI.label(stats, 19)
@@ -219,15 +230,28 @@ func _history(cup: TournamentSession) -> void:
 		_game_row(body, result.game, "%s · %d–%d" % [outcome, int(result.one), int(result.two)])
 
 
-func _game_row(parent: VBoxContainer, game_id: StringName, detail: String) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
-	row.add_child(GameIcon.new(game_id, 50))
+func _game_row(parent: VBoxContainer, game_id: StringName, detail: String,
+		order := "", upcoming := false) -> void:
 	var game := AppState.registry.find(game_id)
 	if game == null:
 		return
-	var label := BattleUI.label("%s  ·  %s" % [game.display_name, detail], 25)
+	var panel := PanelContainer.new()
+	var fill := GameIcon.game_tint(game_id) if upcoming or not order.is_empty() else BattleUI.PAPER
+	panel.add_theme_stylebox_override("panel", BattleUI.surface(fill, BattleUI.LINE, 19, 2))
+	parent.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	BattleUI.inset(panel, 14, 8).add_child(row)
+	if not order.is_empty():
+		var number := BattleUI.display(order, 25, BattleUI.MUTED)
+		number.custom_minimum_size.x = 32
+		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(number)
+	row.add_child(GameIcon.new(game_id, 51))
+	var text := game.display_name
+	if not detail.is_empty():
+		text += "  ·  " + detail
+	var label := BattleUI.display(text, 24)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -257,6 +281,7 @@ func _action(caption: String, callback: Callable, id: StringName, style := &"Cor
 	var button := BattleUI.button(caption, callback, style)
 	button.name = id
 	body.add_child(button)
+	BattleUI.motion_button(button)
 
 
 func _next() -> void:

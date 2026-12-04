@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.8.0
+
+### Stable release checkpoint
+
+- Release readiness **PASS**. The user reported successful physical iPhone and iPad acceptance. The checkpoint passed 1,102 checks with zero failures on Godot 4.7.2.
+- Headless import, startup, the seven-phase forced-exit probe, and the Debug and Release export pack checks passed. [V0.8 acceptance record](docs/MANUAL_TEST_PLAN.md#v08-stable-release-acceptance)
+
+### Independent review
+
+- Synchronized visible and accessible gameplay action captions after resume and round changes.
+- Limited tournament retry errors to one opaque dialog and cancelled deferred celebrations and board motion on interruption. [Independent acceptance checklist](docs/MANUAL_TEST_PLAN.md#v08-independent-device-acceptance)
+
+### Implementation
+
+- Added the original sRGB mascot app icon and cream launch presentation. The local iOS preset uses the 1024-pixel master and device-scale launch artwork.
+- Reduced redundant Fishing and Sumo HUD updates while retaining their score, cue and timer boundaries. Excluded test fixtures, tools and native-only art from the shipping pack.
+- Verified unsigned Debug and Release iOS outputs and their packaged routes, including all six games. The stable checkpoint records physical-device acceptance above. [Performance report](docs/PERFORMANCE_REPORT.md)
+
+## V0.8B · internal milestone
+
+- Added scene-owned gameplay feedback, original procedural sound, and Reduced Motion support across the six games. Updated gameplay art and tournament celebrations.
+- Reaction Battle’s green cue is visual-only and appears through the same callback that sets the green timestamp. Fishing’s bite instruction remains immediate. Tournament result celebrations wait for a successful save.
+- Retained the existing rules, match timing, AI tuning, solver geometry, and tournament persistence. [Gameplay presentation review](docs/MANUAL_TEST_PLAN.md#v08b-gameplay-presentation)
+
+## V0.8A · internal milestone
+
+- Added original mascot branding, illustrated game cards, and a shared visual system for home, setup, settings, results, and tournament navigation.
+- Added local Reduced Motion and short presentation-only feedback that leaves route handling immediate. [Design system](docs/DESIGN_SYSTEM.md)
+
 ## 0.7.0
 
 ### Stable release checkpoint

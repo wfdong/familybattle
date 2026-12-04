@@ -22,6 +22,9 @@ const FamilyPhysicsTests := preload("res://tests/integration/family_physics_test
 const FamilyRulesTests := preload("res://tests/unit/family_rules_tests.gd")
 const TournamentFlowTests := preload("res://tests/integration/tournament_flow_tests.gd")
 const TournamentSceneTests := preload("res://tests/integration/tournament_scene_tests.gd")
+const PresentationTests := preload("res://tests/integration/presentation_tests.gd")
+const GameplayFeedbackTests := preload("res://tests/integration/gameplay_feedback_tests.gd")
+const CommercialReviewTests := preload("res://tests/integration/commercial_review_tests.gd")
 const SceneTests := preload("res://tests/integration/scene_tests.gd")
 
 var _passed := 0
@@ -59,6 +62,9 @@ func _run() -> void:
 	await FamilySceneTests.run(tree, _check)
 	TournamentFlowTests.run(_check)
 	await TournamentSceneTests.run(tree, _check)
+	await PresentationTests.run(tree, _check)
+	await GameplayFeedbackTests.run(tree, _check)
+	await CommercialReviewTests.run(tree, _check)
 	print("TEST SUMMARY: %d passed, %d failed" % [_passed, _failed])
 	tree.quit(0 if _failed == 0 else 1)
 

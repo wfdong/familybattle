@@ -288,3 +288,80 @@ The 130 existing orchestration scenarios covered all 30 cup, mode, difficulty an
 The independent macOS subprocess probe passed seven phases across six forced exits. It restarted the live slot with a fresh attempt, ignored a deliberately truncated temporary file, restored committed points on the standings boundary, and restored the completed cup without replaying it. The partial write and write failures were controlled fixtures. The probe did not interrupt the production rename syscall, simulate a power loss, or exercise iOS suspension.
 
 The fresh native macOS run also passed 1,024 checks and captured 13 views at phone and tablet window sizes. Visual review covered setup selection, game order, standings, the exit dialog and the home resume entry. Physical touch, safe areas, VoiceOver and OS lifecycle acceptance were subsequently covered by the user-reported iPhone and iPad checklist.
+
+## V0.8A presentation checks
+
+Use the 0.8A development build on physical iPhone and iPad. In portrait, check the six home cards, Settings and Resume Tournament at the narrowest available layout. Inspect title wrapping, bottom scrolling, safe areas, focus order and VoiceOver announcements throughout standalone setup, Family setup, tournament preview, standings, results and destructive exit confirmation. Verify that pressing Back or Cancel restores the expected focus and that rapid taps navigate only once.
+
+Turn Reduced Motion on in Settings, leave and reopen the app, then recheck menu transitions, the exit dialog and championship presentation. Verify that the selected state and preference persist and that match timers, scoring and tournament recovery behave as in V0.7. Physical VoiceOver and touch acceptance were pending during V0.8A.
+
+The desktop gallery renders real navigation scenes from identical scripted actions before and after. Its tournament standings and championship use controlled result fixtures. Reproduce with a graphical Godot session using `godot --path family-battle res://tests/visual/menu_gallery.tscn -- /absolute/capture/directory`. [Before gallery](screenshots/v0.8a/before/) · [After gallery](screenshots/v0.8a/after/)
+
+V0.8A retained all **1,024** V0.7 checks and added **23** for settings migration, theme contrast, narrow and tablet layouts, route guards, reduced motion, result presentation and dialog focus. The headless run on Godot 4.7.2 passed **1,047 checks with zero failures**. Headless import and 120-frame startup passed. Standard and Family Mode physics, Air Hockey pursuit, seeded AI, Minimax, hint verification, and all tournament integration and recovery suites passed.
+
+The foreground native macOS run also passed 1,047 checks with zero failures. Visual review used the narrow phone, standard phone and tablet gallery captures. The narrow home and difficulty screens were adjusted after reviewing text wrapping in the first capture.
+
+## V0.8B gameplay presentation
+
+Run the two-player, Computer and Family variants on physical iPhone and iPad. Repeat with Reduced Motion, sound off and vibration off. Check that accepted taps respond without dropping input, Reaction Battle green appears without a preceding sound, Tic Tac Toe still requires deliberate moves, and Hockey and Sumo effects leave the ball, paddles, fighters and boundaries easy to read. Time the Fishing bite response against the visible cue and verify that a missed or interrupted bite behaves as before. Confirm that results and tournament transitions respond during celebration and retain saved progress after relaunch.
+
+### Tuning review
+
+Air Hockey’s 3,250 recoveries in 3,600 adversarial pursuit scenarios characterize the deliberately extreme benchmark. The production-solver sample used twelve moderate-speed shots from midfield into open goal lanes with defenders outside the shooting path. All twelve reached the intended goal with no neutral reset. This sample is limited to open lanes. No solver defect was confirmed or addressed. On devices, observe rallies with intermittent contact and compare how often the explained neutral reset interrupts play.
+
+Sumo’s seeded benchmark uses four scripted opponent patterns with different strengths, reaction intervals, aim error and edge recovery. Current difficulty changes decision interval, joystick strength, aim error, recovery margin and tactics. Hard also leads the opponent’s motion. The 44, 47 and 53 wins in 100 rounds per difficulty do not establish a human difficulty curve. Tuning is retained. On devices, compare recovery and repositioning in Easy, Normal and Hard against beginners and experienced players.
+
+### Visual evidence
+
+The gameplay gallery captures matching Ready, active and result states through real routes, plus controlled Family and Computer play, impact and goal, shrinking arena and ring out, bite and catch, championship and Reduced Motion. The two silent clips are viewport recordings of scripted fixtures. Capture with a graphical Godot session using `godot --path family-battle res://tests/visual/gameplay_gallery.tscn -- /absolute/capture/directory`. [Before gallery](screenshots/v0.8b/before/) · [After gallery](screenshots/v0.8b/after/) · [Viewport clips](screenshots/v0.8b/clips/)
+
+Godot 4.7.2 passed all **1,070 checks** in both headless and foreground native macOS runs, with zero failures. All **1,047** V0.8A checks were preserved and **23** gameplay feedback checks were added. Headless import and the 120-frame startup smoke test passed. Physics, AI, Minimax, hints, all 157 tournament flows and persistence coverage passed. The gallery recorded 24 before and 24 after screenshots.
+
+On an Apple M3 macOS host using the Compatibility renderer, the 768 × 1024 Family Hockey scene took 1,000.4 ms for 120 post-draw callbacks after a 12-frame warm-up. The measurement used the active game with normal physics, display pacing and no frame readback during the sample. It is a short desktop observation, with mobile frame rate, timing precision, audio loudness and physical haptics still to verify.
+
+## V0.8C iOS acceptance
+
+- Install the signed 0.8.0 build on a physical iPhone and iPad using the existing signing setup. Verify the home-screen icon at regular size and in small settings or Spotlight contexts.
+- Cold-launch after termination. Check for a clean storyboard-to-home transition, no unintended flash, no artificial delay, and correct Resume Tournament availability.
+- Upgrade from V0.7 without deleting the app. Verify stored settings and an unfinished cup resume with their existing values and committed results.
+- Measure startup, frame pacing, memory and energy on representative supported hardware, with and without Reduced Motion. Check busy Hockey rebounds, Sumo shrink, simultaneous Tap Battle input, and Fishing bite cues and cutoffs.
+- Verify sound, vibration, focus, VoiceOver, player-facing text, touch targets and safe areas. Confirm local offline play and all six routes after export.
+
+The implementation checkpoint verified iOS resources in both unsigned templates, including pack startup and six game routes. Physical icon rendering, device performance, and App Store download size remain unverified. [Performance and export report](PERFORMANCE_REPORT.md)
+
+On Godot 4.7.2, the headless and native macOS suites each passed **1,073 checks with zero failures**. V0.8C preserved all 1,070 V0.8B checks and added three HUD-boundary regression checks. Import, 120-frame startup, both exported PCK smoke tests and all six packaged game routes passed. The full physics, AI, Minimax, hint, tournament, persistence and presentation suites passed. [V0.8C native screenshots and generated icon](screenshots/v0.8c/)
+
+## V0.8 stable release acceptance
+
+The user reported successful overall V0.8 acceptance on physical iPhone and iPad. This record reflects the aggregate report. Individual checklist results, device models, measurements, screenshots, and logs were not supplied.
+
+The release checkpoint on Godot 4.7.2 passed **1,102 automated checks with zero failures**, including the standard and Family Mode physics suites, AI and hint checks, all 157 tournament scenarios, and production integration across all six games. Headless import, 120-frame startup, and the seven-phase forced-exit probe passed. Fresh Debug and Release exports opened all six games from their 389,900-byte resource packs. The probe used a deliberately truncated temporary file and did not interrupt the production rename operation itself. [Performance and build report](PERFORMANCE_REPORT.md)
+
+## V0.8 independent device acceptance
+
+For a future rerun, use the signed 0.8.0 build on a physical iPhone and iPad. Record device, OS, build, Reduced Motion state, and actual results. Repeat an offline session with network connectivity disabled.
+
+### Objective checks
+
+- [ ] Install over V0.7. Verify both retained settings and an unfinished tournament resume with the expected scores and next game.
+- [ ] Inspect the home-screen and small Settings or Spotlight icon. Cold-launch after termination and verify that launch art hands off to Home without a blank flash or artificial delay. Verify Resume Tournament when applicable.
+- [ ] In portrait, inspect the safe areas, text, touch targets and ability to reach the last control on Home, all setup screens, all six games, results, settings and tournament screens. Check the narrowest supported phone and an iPad.
+- [ ] Use VoiceOver on each form factor. Verify meaningful player and action names, including Start changing to Resume or Restart Round, Next Round, and retry-save focus after dismissing an error. Verify checkmarks and selected states still communicate the choice.
+- [ ] Play all six games with two physical touches. Verify that Tap Battle counts rapid legal taps, Reaction uses one immediate shared green signal, Tic Tac Toe rejects accidental drags and double input, Hockey and Sumo respect their boundaries, and Fishing shows its bite immediately and stops at 45 seconds. Check Assisted and Computer variants.
+- [ ] Check the six games with sound and vibration enabled, then disabled. Verify that Reaction has no anticipatory green cue and Fishing does not reveal future opportunities. Observe haptics only on supported hardware.
+- [ ] Enable Reduced Motion and repeat after relaunch. Essential cues and score acknowledgement remain visible. Pause and background each game during action or countdown. Verify that stale effects, touches and Computer actions do not carry over.
+- [ ] Replay, advance, and exit tournaments with rapid taps. Confirm the score saves before celebration, a blocked save cannot advance, and retry or relaunch restores the expected completed result. Force-quit during a match and after a committed match.
+- [ ] Measure sustained frame pacing, memory and heat during several consecutive busy matches. Include Hockey contacts, Sumo shrink, rapid taps and Fishing bites. Record actual device observations instead of extrapolating desktop results.
+
+### Subjective observations
+
+- Compare Easy, Normal and Hard with new and experienced players. Record where the difficulty steps feel too small or too abrupt. Scripted benchmark wins are a reference for regression only.
+- Play Family Mode with each assistance level. Ask players whether the assistance is understandable, noticeable and acceptable. Record any cues or effects that feel distracting.
+- Observe regular two-paddle Hockey rallies and note whether a neutral reset interrupts an otherwise playable rally. Keep these observations separate from the adversarial pursuit benchmark.
+- Assess how comfortable the type, player orientation, sound, vibration and celebrations feel in a full cup.
+
+### Review limitations
+
+Native macOS uses real application scenes at simulated phone and tablet window sizes. The user subsequently reported overall physical-device acceptance. Device-level measurements and itemized results remain unavailable. The forced-exit probe uses a deliberately truncated temporary file and does not interrupt the production rename operation.
+
+The independent review preserved all 1,073 V0.8 implementation checks and added 29. The headless and native macOS suites each passed **1,102 checks with zero failures**. The new cases exercised all six games in all three standalone modes in a narrow desktop window, and covered dynamic accessibility names, animation cancellation, and the save-error retry dialog. The production tournament suite, seven-phase forced-exit probe, physics, AI, import, startup and both unsigned iOS exports also passed. [Final native gallery](screenshots/v0.8-review/)

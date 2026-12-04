@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/visual/menu_gallery.gd" id="1"]
+
+[node name="GalleryHarness" type="Node"]
+
+[node name="MenuGallery" type="Node" parent="."]
+script = ExtResource("1")

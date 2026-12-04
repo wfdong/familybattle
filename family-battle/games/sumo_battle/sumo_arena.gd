@@ -4,6 +4,7 @@ extends Control
 const C := preload("res://games/sumo_battle/sumo_config.gd")
 const SAND := Color("#f2d293")
 const SAND_EDGE := Color("#8d633e")
+const SHRINK_EDGE := Color("#a04b3d")
 
 var rules: SumoRules
 var physics: SumoPhysics
@@ -27,7 +28,11 @@ func _draw() -> void:
 	var radius := C.radius_at(rules.active_ticks)
 	draw_circle(Vector2.ZERO, C.ARENA_RADIUS + 9, Color("#e6dfd0"), true, -1, true)
 	draw_circle(Vector2.ZERO, radius, SAND, true, -1, true)
-	draw_arc(Vector2.ZERO, radius, 0, TAU, 128, SAND_EDGE, 7.0, true)
+	var edge := SHRINK_EDGE if rules.active_ticks >= C.SHRINK_START else SAND_EDGE
+	draw_arc(Vector2.ZERO, radius, 0, TAU, 96, edge, 7.0, true)
+	for index in 12:
+		var point := Vector2.from_angle(index * TAU / 12.0) * (radius - 30.0)
+		draw_circle(point, 2.5, Color("#c3905c"), true, -1, true)
 	draw_arc(Vector2.ZERO, radius - 16, 0, TAU, 100, Color("#f9e1ab"), 3.0, true)
 	draw_circle(Vector2.ZERO, 8, Color("#c59d61"), true, -1, true)
 	for x in [-1, 1]:
@@ -39,10 +44,14 @@ func _draw() -> void:
 func _fighter(center: Vector2, accent: Color, top: bool) -> void:
 	draw_circle(center + Vector2(0, 7), C.BODY_RADIUS, Color(0.18, 0.14, 0.22, 0.15), true, -1, true)
 	draw_circle(center, C.BODY_RADIUS, BattleUI.NAVY, true, -1, true)
-	draw_circle(center, C.BODY_RADIUS - 4, accent, true, -1, true)
+	draw_circle(center, C.BODY_RADIUS - 4, accent.darkened(0.22), true, -1, true)
+	draw_circle(center - Vector2(0, 3), C.BODY_RADIUS - 7, accent, true, -1, true)
 	draw_arc(center, C.BODY_RADIUS - 14, PI + 0.45, TAU - 0.45, 42, Color("#fff3d9"), 4, true)
 	for x in [-12, 12]:
-		draw_circle(center + Vector2(x, -7), 4, BattleUI.NAVY, true, -1, true)
+		draw_circle(center + Vector2(x, -7), 5, BattleUI.NAVY, true, -1, true)
+		draw_circle(center + Vector2(x - 1, -9), 1.6, BattleUI.PAPER, true, -1, true)
+	for cheek in [-25, 25]:
+		draw_circle(center + Vector2(cheek, 5), 5, accent.lightened(0.49), true, -1, true)
 	draw_arc(center + Vector2(0, 4), 9, 0.15, PI - 0.15, 22, BattleUI.NAVY, 3.5, true)
 	draw_line(center + Vector2(-34, 22), center + Vector2(34, 22), BattleUI.NAVY, 9, true)
 	if top:

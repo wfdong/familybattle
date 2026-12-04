@@ -37,7 +37,8 @@ func _ready() -> void:
 	padding.add_child(stack)
 
 	stack.add_child(_player_banner(2, BattleUI.SKY_LIGHT))
-	stack.add_child(BattleUI.label("Tic Tac Toe", 46))
+	stack.add_child(BattleUI.display("Tic Tac Toe", 46))
+	stack.add_child(BattleUI.label("Get three in a row.", 23, BattleUI.MUTED))
 	_turn = BattleUI.label("", 34)
 	stack.add_child(_turn)
 	_board = TicTacToeBoard.new()
@@ -54,6 +55,7 @@ func _ready() -> void:
 	menu.name = &"MainMenu"
 	_resume = BattleUI.button("Resume", _resume_board)
 	_resume.name = &"Resume"
+	motion_controls([menu, _resume])
 	for button in [menu, _resume]:
 		button.custom_minimum_size.x = 188
 		buttons.add_child(button)
@@ -100,8 +102,10 @@ func _place(cell: int) -> bool:
 	if not rules.place(cell):
 		return false
 	_update_controls()
+	_board.mark_played(cell)
+	if not rules.finished:
+		AudioManager.play(AudioManager.Cue.PLACE)
 	if rules.finished:
-		AudioManager.play(AudioManager.Cue.FINISH)
 		AudioManager.vibrate_round_end()
 		_show_results.call_deferred(rules.result())
 	return true
@@ -111,6 +115,8 @@ func _pause_match() -> void:
 	board_input.clear(Engine.get_process_frames())
 	if not rules.finished:
 		_suspended = true
+		_board.settle_marks()
+		AudioManager.stop()
 
 
 func _exit_tree() -> void:

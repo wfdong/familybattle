@@ -19,19 +19,19 @@ func _ready() -> void:
 	if _game == null:
 		SceneRouter.show_main_menu.call_deferred()
 		return
-	_icon = GameIcon.new(_game.id, 112)
+	_icon = GameIcon.new(_game.id, 102)
 	body.add_child(_icon)
 	add_heading(_game.display_name, _game.description)
 	_modes = VBoxContainer.new()
 	_modes.add_theme_constant_override("separation", 12)
 	body.add_child(_modes)
 	if _game.supports(GameMode.Kind.SINGLE_PLAYER):
-		_mode_choice("1 Player", "Play against the computer.", &"SinglePlayer", _choose_difficulty)
+		_mode_choice("1 Player", "Play against the computer.", &"SinglePlayer", &"computer", _choose_difficulty)
 	if _game.supports(GameMode.Kind.LOCAL_TWO_PLAYER):
-		_mode_choice("2 Players", "Play together on one device.", &"LocalTwoPlayer",
+		_mode_choice("2 Players", "Play together on one device.", &"LocalTwoPlayer", &"local",
 			SceneRouter.start_game.bind(GameMode.Kind.LOCAL_TWO_PLAYER))
 	if _game.supports(GameMode.Kind.FAMILY):
-		_mode_choice("Family Mode", "Choose extra help for one player.", &"FamilyMode", _choose_family)
+		_mode_choice("Family Mode", "Choose extra help for one player.", &"FamilyMode", &"family", _choose_family)
 	_make_difficulty()
 	_make_family()
 	add_menu_button("Back to Games")
@@ -43,32 +43,37 @@ func _ready() -> void:
 		_choose_family()
 
 
-func _mode_choice(title: String, summary: String, node_name: StringName, action: Callable) -> void:
-	var button := BattleUI.button(title, action)
+func _mode_choice(title: String, summary: String, node_name: StringName, icon: StringName,
+		action: Callable) -> void:
+	var button := BattleUI.button(title, action, &"QuietButton")
 	button.name = node_name
 	button.accessibility_name = "%s. %s" % [title, summary]
+	button.custom_minimum_size.y = 119
+	BattleUI.card_content(button, title, summary, GameIcon.new(icon, 73))
 	_modes.add_child(button)
-	_modes.add_child(BattleUI.label(summary, 24, BattleUI.MUTED))
 
 
 func _make_difficulty() -> void:
 	_difficulty = VBoxContainer.new()
 	_difficulty.name = &"DifficultySelection"
-	_difficulty.add_theme_constant_override("separation", 10)
+	_difficulty.add_theme_constant_override("separation", 14)
 	body.add_child(_difficulty)
-	_difficulty.add_child(GameIcon.new(&"computer", 74))
-	_difficulty.add_child(BattleUI.label("Choose difficulty", 38))
+	_difficulty.add_child(GameIcon.new(&"computer", 84))
+	_difficulty.add_child(BattleUI.display("Choose difficulty", 39))
 	var preferred := SettingsManager.preferences.ai_difficulty
 	for level in AiDifficulty.LABELS.size():
 		var title: String = AiDifficulty.LABELS[level]
-		var choice := BattleUI.button(title, _play_solo.bind(level), &"CoralButton" if level == preferred else &"QuietButton")
+		var choice := BattleUI.button(title, _play_solo.bind(level), &"AquaButton" if level == preferred else &"QuietButton")
 		choice.name = StringName(title)
 		choice.accessibility_name = "%s. %s" % [title, AiDifficulty.DESCRIPTIONS[level]]
-		choice.custom_minimum_size.y = 74
+		choice.custom_minimum_size.y = 124
+		var caption := title
+		if level == preferred:
+			caption += "  ✓"
+			choice.accessibility_name += " Last used."
+		BattleUI.card_content(choice, caption, AiDifficulty.DESCRIPTIONS[level],
+			GameIcon.new(StringName(title.to_lower()), 66))
 		_difficulty.add_child(choice)
-		var hint := BattleUI.label(AiDifficulty.DESCRIPTIONS[level], 24, BattleUI.MUTED)
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_difficulty.add_child(hint)
 	_difficulty.add_child(BattleUI.button("Back to Modes", _choose_mode, &"QuietButton"))
 	_difficulty.hide()
 
@@ -78,7 +83,7 @@ func _make_family() -> void:
 	_family.name = &"FamilySetup"
 	_family.add_theme_constant_override("separation", 7)
 	body.add_child(_family)
-	var heading := BattleUI.label("Who would like a little extra help?", 33)
+	var heading := BattleUI.display("Who gets a little help?", 37)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_family.add_child(heading)
 	var players := HBoxContainer.new()
@@ -95,24 +100,31 @@ func _make_family() -> void:
 		choice.add_theme_color_override("font_pressed_color", BattleUI.NAVY)
 		choice.add_theme_color_override("font_hover_pressed_color", BattleUI.NAVY)
 		players.add_child(choice)
+		BattleUI.motion_button(choice)
 		_player_buttons.append(choice)
-	_family.add_child(BattleUI.label("Choose assistance", 31))
+	_family.add_child(BattleUI.display("Choose assistance", 31))
 	for level in FamilyModeConfig.TITLES.size():
 		var choice := BattleUI.button(FamilyModeConfig.TITLES[level], _choose_level.bind(level), &"QuietButton")
 		choice.name = StringName("HelpLevel%d" % level)
 		choice.toggle_mode = true
 		choice.accessibility_name = "%s. %s" % [FamilyModeConfig.TITLES[level], FamilyModeConfig.DESCRIPTIONS[level]]
-		choice.custom_minimum_size.y = 70
+		choice.custom_minimum_size.y = BattleUI.TAP_HEIGHT
 		choice.add_theme_stylebox_override("pressed", BattleUI.box(BattleUI.SKY_LIGHT, 20, BattleUI.NAVY, 3))
 		choice.add_theme_color_override("font_pressed_color", BattleUI.NAVY)
 		choice.add_theme_color_override("font_hover_pressed_color", BattleUI.NAVY)
 		_family.add_child(choice)
 		_level_buttons.append(choice)
-		_family.add_child(BattleUI.label(FamilyModeConfig.DESCRIPTIONS[level], 22, BattleUI.MUTED))
+		BattleUI.motion_button(choice)
+	var preview_panel := PanelContainer.new()
+	preview_panel.add_theme_stylebox_override("panel", BattleUI.surface(BattleUI.GOLD_LIGHT))
+	_family.add_child(preview_panel)
+	var preview_content := VBoxContainer.new()
+	BattleUI.inset(preview_panel, 18, 14).add_child(preview_content)
+	preview_content.add_child(BattleUI.display("In this game", 25))
 	_preview = BattleUI.label("", 25)
 	_preview.name = &"AssistancePreview"
 	_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_family.add_child(_preview)
+	preview_content.add_child(_preview)
 	_start = BattleUI.button("Start", _play_family, &"CoralButton")
 	_start.name = &"StartFamily"
 	_family.add_child(_start)
@@ -125,6 +137,7 @@ func _choose_difficulty() -> void:
 	_family.hide()
 	_icon.hide()
 	_difficulty.show()
+	BattleUI.reveal(_difficulty, BattleUI.SELECT_SECONDS)
 
 
 func _choose_mode() -> void:
@@ -132,6 +145,7 @@ func _choose_mode() -> void:
 	_family.hide()
 	_icon.show()
 	_modes.show()
+	BattleUI.reveal(_modes, BattleUI.SELECT_SECONDS)
 
 
 func _choose_family() -> void:
@@ -140,6 +154,7 @@ func _choose_family() -> void:
 	_icon.hide()
 	_family.show()
 	_refresh_setup()
+	BattleUI.reveal(_family, BattleUI.SELECT_SECONDS)
 
 
 func _choose_player(player: GameSession.Player) -> void:

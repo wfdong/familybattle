@@ -5,10 +5,16 @@ var _save_status: Label
 
 func _ready() -> void:
 	super._ready()
-	add_heading("Settings", "Choose your round feedback.")
+	add_heading("Settings", "Make the game feel right for you.")
 	var preferences := SettingsManager.preferences
 	body.add_child(_make_toggle("Sound", preferences.sound_enabled, SettingsManager.set_sound_enabled))
 	body.add_child(_make_toggle("Vibration", preferences.vibration_enabled, SettingsManager.set_vibration_enabled))
+	var motion := _make_toggle("Reduced Motion", preferences.reduced_motion, SettingsManager.set_reduced_motion)
+	motion.name = &"ReducedMotion"
+	body.add_child(motion)
+	var motion_hint := BattleUI.label("Turn off menu and celebration animations.", BattleUI.BODY_SIZE, BattleUI.MUTED)
+	motion_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(motion_hint)
 	if not OS.has_feature("mobile"):
 		body.add_child(BattleUI.label("Vibration is available on supported phones.", 23, BattleUI.MUTED))
 	_save_status = BattleUI.label("Changes could not be saved.", 23, BattleUI.MUTED)
@@ -23,6 +29,7 @@ func _make_toggle(caption: String, enabled: bool, save: Callable) -> Button:
 	toggle.toggle_mode = true
 	toggle.set_pressed_no_signal(enabled)
 	toggle.theme_type_variation = &"QuietButton"
+	BattleUI.motion_button(toggle)
 	toggle.custom_minimum_size.y = 96
 	toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_set_caption(toggle, caption, enabled)
@@ -34,4 +41,5 @@ func _make_toggle(caption: String, enabled: bool, save: Callable) -> Button:
 
 
 func _set_caption(toggle: Button, caption: String, enabled: bool) -> void:
-	toggle.text = "%s   ·   %s" % [caption, "On" if enabled else "Off"]
+	toggle.text = "%s   ·   %s" % [caption, "✓ On" if enabled else "Off"]
+	toggle.accessibility_name = "%s. %s" % [caption, "On" if enabled else "Off"]

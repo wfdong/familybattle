@@ -19,6 +19,8 @@ var _menu: Button
 var _pause: Button
 var _resume: Button
 var _last_tick_usec := 0
+var _one_fx: GameplayFX
+var _two_fx: GameplayFX
 
 
 func _ready() -> void:
@@ -37,6 +39,8 @@ func _ready() -> void:
 	stack.add_child(_make_controls())
 	_player_one = _make_zone(1, BattleUI.CORAL_LIGHT)
 	stack.add_child(_player_one)
+	_one_fx = GameplayFX.attach(_player_one, _one_score)
+	_two_fx = GameplayFX.attach(_player_two, _two_score)
 	_update_controls()
 
 
@@ -46,7 +50,7 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	zone.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	zone.custom_minimum_size.y = 228
 	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	zone.add_theme_stylebox_override("panel", BattleUI.box(fill, 36, BattleUI.NAVY, 3))
+	zone.add_theme_stylebox_override("panel", BattleUI.surface(fill, fill.darkened(0.24), 36, 7))
 
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -64,8 +68,8 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 		label_frame.custom_minimum_size = labels.get_combined_minimum_size()
 	)
 	var badge := BattleUI.label(player_caption(player), 27)
-	var score := BattleUI.label("0", 118)
-	var hint := BattleUI.label("Get ready", 30)
+	var score := BattleUI.display("0", 118)
+	var hint := BattleUI.label("Get ready", 27)
 	labels.add_child(badge)
 	labels.add_child(score)
 	labels.add_child(hint)
@@ -86,7 +90,7 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 func _make_controls() -> VBoxContainer:
 	var controls := VBoxContainer.new()
 	controls.add_theme_constant_override("separation", 8)
-	_status = BattleUI.label("", 54)
+	_status = BattleUI.display("", 53)
 	controls.add_child(_status)
 
 	var row := HBoxContainer.new()
@@ -100,6 +104,7 @@ func _make_controls() -> VBoxContainer:
 	_pause.name = &"Pause"
 	_resume = BattleUI.button("Resume", _resume_round)
 	_resume.name = &"Resume"
+	motion_controls([_menu, _start, _pause, _resume])
 	for button in [_menu, _start, _pause, _resume]:
 		button.custom_minimum_size.x = 180
 		row.add_child(button)
@@ -129,6 +134,8 @@ func _pause_match() -> void:
 	if rules.pause():
 		_last_tick_usec = 0
 		AudioManager.stop()
+		_one_fx.clear()
+		_two_fx.clear()
 		_update_controls()
 
 
@@ -204,6 +211,13 @@ func _input(event: InputEvent) -> void:
 func _score(player: GameSession.Player) -> void:
 	if rules.score(player):
 		_update_scores()
+		var first := player == GameSession.Player.ONE
+		var effect := _one_fx if first else _two_fx
+		var ink := BattleUI.CORAL.darkened(0.26) if first else BattleUI.SKY.darkened(0.26)
+		var taps := rules.player_one_taps if first else rules.player_two_taps
+		var lane := Vector2(0.29 if taps % 2 == 0 else 0.71, 0.42 if taps % 4 < 2 else 0.61)
+		effect.burst(effect.size * lane, ink, 67.0)
+		AudioManager.play(AudioManager.Cue.TAP)
 
 
 func _exit_tree() -> void:
@@ -222,12 +236,13 @@ func _update_controls() -> void:
 	_resume.disabled = not can_interact()
 	_start.disabled = not can_interact()
 	_progress.value = rules.round_left
-	var hint := "Get ready"
+	var hint := "Tap fast. Most points win!"
 	match rules.state:
 		TapBattleRules.State.READY:
 			_status.text = "Tap Battle"
 		TapBattleRules.State.COUNTDOWN:
 			_status.text = str(ceili(rules.countdown_left))
+			hint = "Get ready"
 		TapBattleRules.State.PLAYING:
 			_status.text = "%d s" % ceili(rules.round_left)
 			hint = "Tap here!"

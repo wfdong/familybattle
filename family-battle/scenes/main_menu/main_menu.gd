@@ -1,6 +1,6 @@
 extends MenuPage
 
-const LOGO := preload("res://assets/icons/family_battle.svg")
+const MASCOTS := preload("res://assets/illustrations/mascots.svg")
 
 var _grid: GridContainer
 
@@ -8,29 +8,65 @@ var _grid: GridContainer
 func _ready() -> void:
 	maximum_body_width = 920.0
 	super._ready()
-	var logo := TextureRect.new()
-	logo.texture = LOGO
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(0, 132)
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(logo)
-	add_heading("Family Battle", "Play solo or share a screen.")
-
+	_make_toolbar()
+	_make_brand()
 	_make_tournament_entry()
+
+	var heading := BattleUI.display("Choose a game", 36)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	body.add_child(heading)
 	_grid = GridContainer.new()
-	_grid.columns = 2
-	_grid.add_theme_constant_override("h_separation", 16)
-	_grid.add_theme_constant_override("v_separation", 16)
+	_grid.name = &"GameGrid"
+	_grid.add_theme_constant_override("h_separation", BattleUI.SPACE)
+	_grid.add_theme_constant_override("v_separation", BattleUI.SPACE)
 	body.add_child(_grid)
 	for game in AppState.registry.all():
 		_grid.add_child(_make_card(game))
 	body.resized.connect(_update_columns)
 	_update_columns()
 
+
+func _make_toolbar() -> void:
+	var row := HBoxContainer.new()
+	var caption := BattleUI.label("Offline play  ·  No ads", BattleUI.SMALL_SIZE, BattleUI.MUTED)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(caption)
 	var settings := BattleUI.button("Settings", SceneRouter.show_settings, &"QuietButton")
 	settings.name = &"OpenSettings"
-	body.add_child(settings)
+	settings.custom_minimum_size.x = 170
+	settings.add_theme_font_size_override("font_size", 24)
+	BattleUI.motion_button(settings)
+	row.add_child(settings)
+	body.add_child(row)
+
+
+func _make_brand() -> void:
+	var panel := PanelContainer.new()
+	panel.name = &"BrandPanel"
+	panel.add_theme_stylebox_override("panel", BattleUI.surface(BattleUI.BRAND_PEACH, BattleUI.BRAND_LINE, 36, 7))
+	body.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	BattleUI.inset(panel, 24, 18).add_child(row)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", -4)
+	row.add_child(words)
+	for word in ["Family", "Battle"]:
+		var line := BattleUI.display(word, 69, BattleUI.NAVY if word == "Family" else BattleUI.BRAND_CLAY)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		words.add_child(line)
+	var tagline := BattleUI.label("Play together. Laugh together.", 23, BattleUI.NAVY)
+	tagline.name = &"BrandTagline"
+	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(tagline)
+	var art := BattleUI.illustration(MASCOTS, Vector2(260, 222))
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(art)
 
 
 func _update_columns() -> void:
@@ -39,64 +75,38 @@ func _update_columns() -> void:
 
 func _make_card(game: GameDefinition) -> Button:
 	var playable := game.availability == GameDefinition.Availability.PLAYABLE
-	var card := Button.new()
+	var card := BattleUI.button(game.display_name, SceneRouter.show_modes.bind(game.id), &"QuietButton")
 	card.name = game.id
 	card.disabled = not playable
 	card.focus_mode = Control.FOCUS_ALL if playable else Control.FOCUS_NONE
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size = Vector2(204, 176)
-	var status := "Play  ›" if playable else "Coming Soon"
-	card.accessibility_name = "%s, %s" % [game.display_name, status]
-	if playable:
-		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		card.add_theme_stylebox_override("normal", BattleUI.box(Color("#ffe0d4"), 30, BattleUI.NAVY, 3))
-		card.add_theme_stylebox_override("hover", BattleUI.box(Color("#ffcdbb"), 30, BattleUI.NAVY, 3))
-		card.add_theme_stylebox_override("pressed", BattleUI.box(BattleUI.CORAL_LIGHT, 30, BattleUI.NAVY, 3))
-		card.pressed.connect(SceneRouter.show_modes.bind(game.id))
-	else:
-		card.add_theme_stylebox_override("disabled", BattleUI.box(BattleUI.PAPER, 30, BattleUI.LINE))
-
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var stack := VBoxContainer.new()
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_theme_constant_override("separation", 2)
-	center.add_child(stack)
-	stack.add_child(GameIcon.new(game.id))
-	stack.add_child(BattleUI.label(game.display_name, 26))
-	stack.add_child(BattleUI.label(status, 22, BattleUI.MUTED))
+	card.custom_minimum_size = Vector2(204, 174)
+	card.accessibility_name = "%s, %s" % [game.display_name, "Play" if playable else "Coming Soon"]
+	var tint := GameIcon.game_tint(game.id)
+	card.add_theme_stylebox_override("normal", BattleUI.surface(tint, tint.darkened(0.12)))
+	card.add_theme_stylebox_override("hover", BattleUI.surface(tint.lightened(0.28), tint.darkened(0.15)))
+	card.add_theme_stylebox_override("pressed", BattleUI.surface(tint.darkened(0.09), tint.darkened(0.23), BattleUI.CARD_RADIUS, 0))
+	BattleUI.card_content(card, game.display_name, "" if playable else "Coming Soon", GameIcon.new(game.id, 91), BattleUI.NAVY, true)
 	return card
 
 
 func _make_tournament_entry() -> void:
 	var caption := "Tournament"
+	var description := "Multiple games. One champion."
 	if TournamentManager.has_unfinished():
 		caption = "Resume Tournament"
+		description = "Pick up your saved cup."
 	elif TournamentManager.active != null:
 		caption = "View Tournament Results"
-	var card := BattleUI.button("", SceneRouter.open_tournament, &"CoralButton")
+		description = ""
+	var card := BattleUI.button(caption, SceneRouter.open_tournament)
 	card.name = &"OpenTournament"
-	card.custom_minimum_size.y = 100
-	card.accessibility_name = caption
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	card.add_child(row)
-	row.add_child(GameIcon.new(&"trophy", 76))
-	var labels := VBoxContainer.new()
-	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	labels.alignment = BoxContainer.ALIGNMENT_CENTER
-	labels.add_theme_constant_override("separation", 0)
-	row.add_child(labels)
-	labels.add_child(BattleUI.label(caption, 32))
-	if caption == "Tournament":
-		labels.add_child(BattleUI.label("Multiple games. One champion.", 21, BattleUI.NAVY))
+	card.custom_minimum_size.y = 121
+	BattleUI.card_content(card, caption, description, GameIcon.new(&"trophy", 86), BattleUI.ON_NAVY)
 	body.add_child(card)
 	if TournamentManager.active != null and not TournamentManager.has_unfinished():
 		var fresh := BattleUI.button("New Tournament",
 			SceneRouter.show_tournament.bind(SceneRouter.CupPage.SETUP), &"QuietButton")
 		fresh.name = &"NewTournament"
 		body.add_child(fresh)
+		BattleUI.motion_button(fresh)

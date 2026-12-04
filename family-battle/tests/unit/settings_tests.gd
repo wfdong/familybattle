@@ -49,6 +49,13 @@ static func run(check: Callable) -> void:
 		directory_error == OK and settings.save_to(path) != OK
 		and restored.load_from(path) == OK and restored.sound_enabled and not restored.vibration_enabled)
 	DirAccess.remove_absolute(temporary_path)
+	settings.reduced_motion = true
+	check.call("Reduced Motion persists with the other local preferences", settings.save_to(path) == OK
+		and restored.load_from(path) == OK and restored.reduced_motion)
+	check.call("A pre-V0.8 settings file keeps animations enabled by default", _write(path, '{"sound":false}')
+		and restored.load_from(path) == OK and not restored.reduced_motion and not restored.sound_enabled)
+	check.call("Invalid Reduced Motion values default independently", _write(path, '{"reduced_motion":"on","vibration":false}')
+		and restored.load_from(path) == OK and not restored.reduced_motion and not restored.vibration_enabled)
 	DirAccess.remove_absolute(path)
 
 

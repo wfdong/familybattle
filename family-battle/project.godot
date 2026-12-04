@@ -11,9 +11,12 @@ config_version=5
 [application]
 
 config/name="Family Battle"
-config/version="0.7.0"
+config/version="0.8.0"
 run/main_scene="res://scenes/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(1, 0.964706, 0.909804, 1)
+boot_splash/image="res://assets/illustrations/launch_mascots.png"
+boot_splash/stretch_mode=0
 config/icon="res://assets/icons/family_battle.svg"
 
 [autoload]

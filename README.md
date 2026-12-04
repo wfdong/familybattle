@@ -1,6 +1,6 @@
 # Family Battle
 
-Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.7.0 adds offline tournaments across the six mini-games in 1 Player, 2 Players, and Family Mode.
+Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.8.0 has six mini-games and offline tournaments in 1 Player, 2 Players, and Family Mode.
 
 ## Requirements
 
@@ -51,6 +51,12 @@ Set `GODOT_BIN` to override engine discovery. The script imports resources, runs
 
 ## Release status
 
+V0.8.0 release readiness is **PASS**. The user reported successful physical iPhone and iPad acceptance. The release checkpoint passed all 1,102 automated checks. [V0.8 acceptance record](docs/MANUAL_TEST_PLAN.md#v08-stable-release-acceptance) · [Performance and build report](docs/PERFORMANCE_REPORT.md)
+
+V0.8B is an internal gameplay presentation milestone. It refreshes all six games and adds bounded visual and audio feedback. [Gameplay gallery](docs/screenshots/v0.8b/) · [Validation](docs/MANUAL_TEST_PLAN.md#v08b-gameplay-presentation)
+
+V0.8A is an internal presentation milestone. It adds mascot branding, illustrated navigation, a shared theme, and local Reduced Motion. V0.7 was the stable release during this milestone. [Design system](docs/DESIGN_SYSTEM.md) · [Before and after gallery](docs/screenshots/v0.8a/)
+
 V0.7 release readiness is **PASS**. The user reported passing all 58 manual acceptance items on physical iPhone and iPad. The release checkpoint passed all 1,024 automated checks. [V0.7 acceptance record](docs/MANUAL_TEST_PLAN.md#v07-release-acceptance-record)
 
 V0.6 release readiness is **PASS**. The user reported that all manual acceptance checks passed on physical iPhone and iPad, including the Fishing Battle computer cutoff at 45 seconds. The release checkpoint passed all 785 automated checks. [V0.6 acceptance record](docs/MANUAL_TEST_PLAN.md#v06-release-acceptance-record) · [Godot macOS screenshots](docs/screenshots/v0.6/)
@@ -59,7 +65,7 @@ V0.5 was **accepted for continued development** after overall physical iPhone an
 
 V0.4 release readiness is **PASS**. The user reported that all 55 items on the user-facing manual checklist passed on physical iPhone and iPad. The release checkpoint reran all 461 automated checks and both physics stress suites with zero failures. [V0.4 acceptance record](docs/MANUAL_TEST_PLAN.md#v04-acceptance-record) · [Godot macOS screenshots](docs/screenshots/v0.4/)
 
-Sound, Vibration and your last selected CPU difficulty are saved locally in `user://settings.json`. Vibration depends on the device and OS settings. Desktop vibration is a no-op.
+Sound, Vibration, Reduced Motion and your last selected Computer difficulty are saved locally in `user://settings.json`. Vibration depends on the device and OS settings. Desktop vibration is a no-op.
 
 If interrupted, Tap Battle freezes its timer. Reaction Battle discards the current round and offers **Restart Round**. Tic Tac Toe keeps the board and turn until **Resume**. Air Hockey freezes the rink and resumes live play after a short countdown, preserving puck position and velocity. Sumo Battle freezes the ring and fighters. Fishing Battle preserves waiting and feedback timers and counts an interrupted bite as a miss on Resume. Returning to the main menu or force-quitting ends the session.
 

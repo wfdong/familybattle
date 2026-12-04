@@ -73,3 +73,23 @@ For V0.6, the user reported that all manual acceptance checks passed on physical
 Export with the matching Godot 4.7.2 iOS templates. Verify marketing version and build version show `0.7.0` in the newly generated Xcode target. The preset inherits the project version. When testing relaunch recovery, stop and reopen the installed app without deleting it or clearing its local data. [V0.7 device acceptance](MANUAL_TEST_PLAN.md#v07-iphone-and-ipad-acceptance)
 
 At the V0.7 checkpoint, the current local Xcode export used `0.7.0` for both marketing and build versions in Debug and Release. The user reported all 58 manual checks passed on physical iPhone and iPad. [V0.7 acceptance record](MANUAL_TEST_PLAN.md#v07-release-acceptance-record)
+
+## V0.8 iOS export
+
+Use Godot 4.7.2 with its matching iOS templates and Xcode 26.6. Keep the existing local bundle identifier, Team ID, iPhone and iPad targets, iOS 15.0 deployment target, and portrait settings. Leave the preset version overrides blank to inherit `0.8.0` as the marketing and build versions.
+
+In the local iOS preset, apply these production settings. The preset remains ignored by Git. Keep the other signing options in the existing local configuration.
+
+| Setting | Value |
+| --- | --- |
+| Export filter | All resources, with exclusions `tests/*,scripts/*,export_assets/*` |
+| Icon master and App Store slot | `res://export_assets/app_icon_1024.png` |
+| Storyboard image scale mode | Center |
+| Storyboard @2× and @3× | `res://assets/illustrations/launch_mascots.png` and `res://export_assets/launch_mascots@3x.png` |
+| Storyboard background | Cream `#FFF6E8` |
+
+The installed exporter generated the opaque sRGB master at `FamilyBattle/Images.xcassets/AppIcon.appiconset/Icon-1024.png`. The centered imagery uses the dedicated storyboard settings. [Godot iOS exporter options](https://github.com/godotengine/godot/blob/master/platform/ios/export/export_plugin.cpp)
+
+Recreate the generated Xcode project after updating the preset. Verify the AppIcon asset catalog and both version fields. Both project-only exports built with signing disabled. The unsigned archive measures local build output. A signed device install or distribution export requires the existing provisioning workflow. [Measured bundle breakdown](PERFORMANCE_REPORT.md#ios-build-size)
+
+At the V0.8 stable checkpoint, the user reported successful physical iPhone and iPad acceptance. The current local Xcode export used 0.8.0 for both marketing and build versions in Debug and Release. The checkpoint restored the export settings in the table above after finding those fields at their defaults. Other preset fields, including signing, were preserved. Both fresh resource packs opened all six games and the generated icon matched the master. [V0.8 acceptance record](MANUAL_TEST_PLAN.md#v08-stable-release-acceptance)

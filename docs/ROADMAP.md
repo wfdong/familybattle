@@ -42,6 +42,21 @@
 - Release readiness **PASS**. All 1,024 automated checks passed, and the user reported passing all 58 manual acceptance items on physical iPhone and iPad. [V0.7 acceptance record](MANUAL_TEST_PLAN.md#v07-release-acceptance-record)
 - V0.7 is ready to serve as the baseline for V0.8.
 
+## V0.8A internal milestone
+
+- Refreshes the design system, branding and navigation. V0.7 remained the stable release during this milestone.
+- V0.8B extends the design system into gameplay. [Design system](DESIGN_SYSTEM.md)
+
+## V0.8B internal milestone
+
+- Updated gameplay presentation, audio, and celebrations across all six games. Physical-device verification of the refreshed feedback was pending during this milestone. [V0.8B validation](MANUAL_TEST_PLAN.md#v08b-gameplay-presentation)
+
+## V0.8 stable checkpoint
+
+- Version 0.8.0 completes the performance, resource and app icon polish pass. Debug and Release packs and unsigned iOS builds passed validation.
+- Release readiness **PASS**. The user reported successful physical iPhone and iPad acceptance, and the checkpoint passed all 1,102 automated checks. [V0.8 acceptance record](MANUAL_TEST_PLAN.md#v08-stable-release-acceptance)
+- V0.8 is ready to serve as the baseline for V0.9. [Performance report](PERFORMANCE_REPORT.md)
+
 ## Future milestones
 
 - Review how Air Hockey feels when both players converge on the puck. Retain the targeted pursuit benchmark as a stress comparison for that review. [Benchmark methodology](MANUAL_TEST_PLAN.md#v06-automated-and-desktop-validation)

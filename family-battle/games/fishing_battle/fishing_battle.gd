@@ -50,17 +50,18 @@ func _make_player(number: int) -> PanelContainer:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var accent := BattleUI.SKY_LIGHT if top else BattleUI.CORAL_LIGHT
-	panel.add_theme_stylebox_override("panel", BattleUI.box(accent, 25, BattleUI.NAVY, 2))
+	panel.add_theme_stylebox_override("panel", BattleUI.surface(accent, accent.darkened(0.19), 25, 5))
 	var pad := BattleUI.inset(panel, 14, 12)
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var layout := VBoxContainer.new()
 	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout.add_theme_constant_override("separation", 6)
 	pad.add_child(BattleUI.face_opponent(layout) if top and not solo() else layout)
-	var header := BattleUI.label("", 33)
+	var header := BattleUI.display("", 33)
 	var pond := FishingPond.new()
+	pond.score_label = header
 	pond.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var action := BattleUI.label("", 38)
+	var action := BattleUI.display("", 38)
 	var hint := BattleUI.label("", 24, BattleUI.MUTED)
 	action.custom_minimum_size.y = 65
 	action.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -92,6 +93,7 @@ func _make_status() -> VBoxContainer:
 	_action.name = &"RoundAction"
 	_pause = BattleUI.button("Pause", _pause_match, &"QuietButton")
 	_pause.name = &"Pause"
+	motion_controls([_menu, _action, _pause])
 	for button in [_menu, _action, _pause]:
 		button.custom_minimum_size.x = 190
 		buttons.add_child(button)
@@ -120,6 +122,7 @@ func _sync(play_feedback: bool = true) -> void:
 		return
 	var now: int = clock.call()
 	var previous := rules.state
+	var previous_second := _visible_second()
 	var one_before := rules.one.state
 	var two_before := rules.two.state
 	rules.advance(now - _last_usec)
@@ -137,19 +140,23 @@ func _sync(play_feedback: bool = true) -> void:
 	elif play_feedback:
 		if bite:
 			AudioManager.play(AudioManager.Cue.BITE)
-			AudioManager.vibrate_round_end()
+			AudioManager.vibrate(24, 0.25)
 		elif previous == State.COUNTDOWN and rules.state == State.PLAYING:
 			AudioManager.play(AudioManager.Cue.START)
 		elif (one_before == FishState.BITE and rules.one.state == FishState.FEEDBACK) \
 				or (two_before == FishState.BITE and rules.two.state == FishState.FEEDBACK):
 			if not _bite_active():
 				AudioManager.play(AudioManager.Cue.MISS)
+	var computer_acted := false
 	if play_feedback and can_interact() and cpu != null and rules.state == State.PLAYING:
 		if cpu.action_due(rules.two.state, rules.elapsed) and _act(Player.TWO):
 			# A stalled frame can pass through WAIT, BITE and feedback before
 			# the next update, so record the state produced by this action now.
 			cpu.observe(rules.two.state, rules.elapsed)
-	_update_controls()
+			computer_acted = true
+	if previous != rules.state or previous_second != _visible_second() or computer_acted \
+			or one_before != rules.one.state or two_before != rules.two.state:
+		_update_controls()
 
 
 func _input(event: InputEvent) -> void:
@@ -174,7 +181,7 @@ func _act(player: GameSession.Player) -> bool:
 			if fisher.state == FishState.WAITING:
 				AudioManager.play(AudioManager.Cue.CAST)
 			else:
-				AudioManager.play(AudioManager.Cue.GOAL if fisher.outcome == Outcome.CAUGHT else AudioManager.Cue.MISS)
+				AudioManager.play(AudioManager.Cue.CATCH if fisher.outcome == Outcome.CAUGHT else AudioManager.Cue.MISS)
 		return true
 	return false
 
@@ -198,6 +205,14 @@ func _bite_active() -> bool:
 	return rules.one.state == FishState.BITE or rules.two.state == FishState.BITE
 
 
+func _visible_second() -> int:
+	if rules.state == State.COUNTDOWN:
+		return ceili(rules.countdown / 1_000_000.0)
+	if rules.state == State.PLAYING:
+		return ceili((C.MATCH_USEC - rules.elapsed) / 1_000_000.0)
+	return -1
+
+
 func _update_controls() -> void:
 	_action.visible = rules.state in [State.READY, State.PAUSED]
 	_menu.visible = _action.visible
@@ -208,16 +223,16 @@ func _update_controls() -> void:
 		State.READY:
 			_heading.text = "Fishing Battle"
 			_hint.text = "Cast. Wait for a bite. Then reel in!"
-			_action.text = "Start"
+			BattleUI.set_button_caption(_action, "Start")
 		State.COUNTDOWN:
-			_heading.text = str(ceili(rules.countdown / 1_000_000.0))
+			_heading.text = str(_visible_second())
 			_hint.text = "Get ready"
 		State.PLAYING:
-			_heading.text = "%d s" % ceili((C.MATCH_USEC - rules.elapsed) / 1_000_000.0)
+			_heading.text = "%d s" % _visible_second()
 		State.PAUSED:
 			_heading.text = "Paused"
 			_hint.text = "Tap Resume to continue."
-			_action.text = "Resume"
+			BattleUI.set_button_caption(_action, "Resume")
 		State.FINISHED:
 			_heading.text = "Time’s up!"
 			_hint.text = "Match complete"
@@ -227,9 +242,7 @@ func _update_controls() -> void:
 
 func _update_player(number: int, view: Dictionary, fisher: FishingPlayer) -> void:
 	var pond: FishingPond = view.pond
-	pond.player = fisher
-	pond.set_process(rules.state == State.PLAYING)
-	pond.queue_redraw()
+	pond.present(fisher, rules.state == State.PLAYING)
 	var computer := number == 2 and solo()
 	view.header.text = "%s    %d pts" % [player_caption(number), fisher.score]
 	var action_text := "CAST"
@@ -245,7 +258,7 @@ func _update_player(number: int, view: Dictionary, fisher: FishingPlayer) -> voi
 			match fisher.outcome:
 				Outcome.CAUGHT:
 					action_text = "+%d points" % C.POINTS[fisher.fish]
-					hint_text = C.NAMES[fisher.fish]
+					hint_text = "%s · %d caught" % [C.NAMES[fisher.fish], fisher.caught]
 				Outcome.EARLY:
 					action_text = "Too early"
 					hint_text = "Try another cast"
@@ -266,7 +279,7 @@ func _update_player(number: int, view: Dictionary, fisher: FishingPlayer) -> voi
 				action_text = "Waiting"
 			FishState.BITE:
 				action_text = "Fish on the line!"
-		hint_text = C.NAMES[fisher.fish] if fisher.state == FishState.FEEDBACK and fisher.outcome == Outcome.CAUGHT else ""
+		hint_text = "%s · %d caught" % [C.NAMES[fisher.fish], fisher.caught] if fisher.state == FishState.FEEDBACK and fisher.outcome == Outcome.CAUGHT else ""
 	view.action.text = action_text
 	view.hint.text = hint_text
 

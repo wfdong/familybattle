@@ -4,6 +4,18 @@ extends Control
 var symbol: StringName
 
 const MARK_SIZE := 100.0
+const TROPHY := preload("res://assets/illustrations/championship.svg")
+
+
+static func game_tint(game_id: StringName) -> Color:
+	match game_id:
+		&"tap_battle": return Color("#ffe1d6")
+		&"air_hockey": return Color("#d9edff")
+		&"tic_tac_toe": return Color("#efe3fb")
+		&"reaction_battle": return Color("#ffedc5")
+		&"sumo_battle": return Color("#e4f2d9")
+		&"fishing_battle": return Color("#d8f1ec")
+	return BattleUI.PAPER
 
 
 func _init(game_id: StringName, display_size: float = 76.0) -> void:
@@ -23,7 +35,13 @@ func _draw() -> void:
 		0.0, Vector2.ONE * scale_factor)
 	match symbol:
 		&"trophy":
-			_draw_trophy()
+			draw_texture_rect(TROPHY, Rect2(0, 0, MARK_SIZE, MARK_SIZE), false)
+		&"local":
+			_draw_people(false)
+		&"family":
+			_draw_people(true)
+		&"easy", &"normal", &"hard":
+			_draw_difficulty()
 		&"computer":
 			_draw_computer()
 		&"tap_battle":
@@ -41,59 +59,94 @@ func _draw() -> void:
 
 
 func _draw_tap() -> void:
-	draw_circle(Vector2(41, 52), 26, BattleUI.NAVY, true, -1.0, true)
-	draw_circle(Vector2(41, 52), 22, BattleUI.CORAL, true, -1.0, true)
-	draw_circle(Vector2(66, 64), 23, BattleUI.NAVY, true, -1.0, true)
-	draw_circle(Vector2(66, 64), 19, BattleUI.SKY, true, -1.0, true)
-	draw_circle(Vector2(37, 51), 4, BattleUI.NAVY, true, -1.0, true)
-	_line(Vector2(59, 64), Vector2(73, 64))
-	_line(Vector2(66, 57), Vector2(66, 71))
-	_line(Vector2(69, 18), Vector2(69, 32))
-	_line(Vector2(62, 25), Vector2(76, 25))
+	draw_arc(Vector2(44, 45), 29, PI * 0.93, PI * 1.79, 24, Color("#d16b65"), 4, true)
+	_disc(Vector2(34, 52), 22, BattleUI.CORAL)
+	_disc(Vector2(69, 63), 20, BattleUI.SKY)
+	draw_circle(Vector2(34, 52), 7, Color("#fff1e3"), true, -1, true)
+	_line(Vector2(64, 63), Vector2(74, 63))
+	_line(Vector2(69, 58), Vector2(69, 68))
+	_line(Vector2(73, 21), Vector2(69, 33))
+	_line(Vector2(87, 29), Vector2(81, 39))
 
 
 func _draw_hockey() -> void:
-	draw_arc(Vector2(50, 50), 31, 0, TAU, 40, BattleUI.NAVY, 4.0, true)
-	_line(Vector2(22, 61), Vector2(78, 39))
-	draw_circle(Vector2(40, 39), 10, BattleUI.SKY, true, -1.0, true)
-	draw_circle(Vector2(60, 62), 10, BattleUI.CORAL, true, -1.0, true)
+	draw_style_box(BattleUI.surface(Color("#fffafa"), BattleUI.NAVY, 14, 3), Rect2(15, 14, 70, 72))
+	draw_line(Vector2(17, 50), Vector2(83, 50), Color("#bdcbe9"), 4, true)
+	draw_arc(Vector2(50, 50), 13, 0, TAU, 24, Color("#bdcbe9"), 2, true)
+	_disc(Vector2(62, 35), 12, BattleUI.SKY)
+	_disc(Vector2(35, 66), 13, BattleUI.CORAL)
+	draw_circle(Vector2(57, 56), 5, BattleUI.NAVY, true, -1.0, true)
 
 
 func _draw_grid() -> void:
+	draw_style_box(BattleUI.surface(Color("#fdf7ff"), BattleUI.NAVY, 14, 4), Rect2(14, 14, 72, 72))
 	for offset in [39, 61]:
-		_line(Vector2(offset, 20), Vector2(offset, 80))
-		_line(Vector2(20, offset), Vector2(80, offset))
-	draw_arc(Vector2(28, 28), 5, 0, TAU, 20, BattleUI.NAVY, 3.0, true)
-	_line(Vector2(45, 45), Vector2(55, 55))
-	_line(Vector2(45, 55), Vector2(55, 45))
-	draw_arc(Vector2(72, 72), 5, 0, TAU, 20, BattleUI.NAVY, 3.0, true)
+		draw_line(Vector2(offset, 21), Vector2(offset, 79), BattleUI.LAVENDER, 3, true)
+		draw_line(Vector2(21, offset), Vector2(79, offset), BattleUI.LAVENDER, 3, true)
+	for point in [Vector2(28, 28), Vector2(50, 50), Vector2(72, 72)]:
+		draw_line(point - Vector2(5, 5), point + Vector2(5, 5), Color("#af4d51"), 4, true)
+		draw_line(point - Vector2(5, -5), point + Vector2(5, -5), Color("#af4d51"), 4, true)
+	for point in [Vector2(72, 28), Vector2(28, 72)]:
+		draw_arc(point, 6, 0, TAU, 20, Color("#376598"), 4, true)
 
 
 func _draw_reaction() -> void:
-	var points := PackedVector2Array([
-		Vector2(55, 14), Vector2(28, 55), Vector2(48, 55),
-		Vector2(40, 86), Vector2(74, 44), Vector2(53, 44),
-	])
-	draw_colored_polygon(points, BattleUI.GOLD)
+	_disc(Vector2(51, 51), 33, Color("#ffdd87"))
+	var points := PackedVector2Array([Vector2(57, 19), Vector2(36, 52), Vector2(50, 52),
+		Vector2(44, 76), Vector2(67, 43), Vector2(53, 43)])
+	draw_colored_polygon(points, Color("#fff6d4"))
 	points.append(points[0])
-	draw_polyline(points, BattleUI.NAVY, 4.0, true)
+	draw_polyline(points, BattleUI.NAVY, 3.5, true)
+	_line(Vector2(16, 23), Vector2(22, 28))
+	_line(Vector2(78, 20), Vector2(73, 26))
 
 
 func _draw_sumo() -> void:
-	draw_arc(Vector2(50, 52), 34, 0, TAU, 40, BattleUI.NAVY, 4.0, true)
-	draw_circle(Vector2(39, 52), 13, BattleUI.CORAL, true, -1.0, true)
-	draw_circle(Vector2(62, 52), 13, BattleUI.SKY, true, -1.0, true)
-	_line(Vector2(49, 42), Vector2(49, 61))
+	draw_circle(Vector2(50, 56), 34, Color("#b6cb9b"), true, -1, true)
+	draw_circle(Vector2(50, 48), 34, Color("#fcf4da"), true, -1, true)
+	draw_arc(Vector2(50, 48), 34, 0, TAU, 40, BattleUI.NAVY, 4, true)
+	draw_arc(Vector2(50, 48), 28, 0, TAU, 34, Color("#bbab83"), 2, true)
+	_disc(Vector2(37, 51), 13, BattleUI.CORAL)
+	_disc(Vector2(64, 44), 13, BattleUI.SKY)
+	draw_line(Vector2(48, 26), Vector2(54, 31), Color("#d68b54"), 4, true)
 
 
 func _draw_fish() -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(57, 50), Vector2(80, 34), Vector2(80, 66),
-	]), BattleUI.NAVY)
-	draw_circle(Vector2(41, 50), 22, BattleUI.NAVY, true, -1.0, true)
-	draw_circle(Vector2(41, 50), 18, BattleUI.SKY, true, -1.0, true)
-	draw_circle(Vector2(34, 48), 3, BattleUI.NAVY, true, -1.0, true)
-	draw_arc(Vector2(54, 26), 6, 0, TAU, 16, BattleUI.NAVY, 3.0, true)
+	_disc(Vector2(48, 54), 32, Color("#a7e0d6"))
+	var tail := PackedVector2Array([Vector2(59, 49), Vector2(78, 38), Vector2(78, 64), Vector2(59, 54)])
+	draw_colored_polygon(tail, BattleUI.SKY)
+	tail.append(tail[0])
+	draw_polyline(tail, BattleUI.NAVY, 3.5, true)
+	_disc(Vector2(43, 53), 20, Color("#8fcaff"))
+	draw_circle(Vector2(34, 50), 3, BattleUI.NAVY, true, -1, true)
+	draw_arc(Vector2(44, 62), 8, 3.9, 4.9, 12, Color("#fff3df"), 2.5, true)
+	_line(Vector2(58, 16), Vector2(58, 31))
+	draw_arc(Vector2(52, 31), 6, 0, PI, 12, BattleUI.NAVY, 3, true)
+
+
+func _disc(center: Vector2, radius: float, fill: Color) -> void:
+	draw_circle(center + Vector2(0, 4), radius, Color("#29364e27"), true, -1, true)
+	draw_circle(center, radius, BattleUI.NAVY, true, -1, true)
+	draw_circle(center, radius - 3, fill, true, -1, true)
+	draw_arc(center, radius - 6, 3.42, 4.65, 14, fill.lightened(0.64), 3, true)
+
+
+func _draw_people(family: bool) -> void:
+	_disc(Vector2(35, 56), 22, BattleUI.CORAL)
+	_disc(Vector2(66, 57), 20, BattleUI.SKY)
+	for x in [30, 42, 61, 73]:
+		draw_circle(Vector2(x, 55), 2.4, BattleUI.NAVY, true, -1, true)
+	if family:
+		_line(Vector2(50, 15), Vector2(50, 32))
+		_line(Vector2(42, 23), Vector2(58, 23))
+
+
+func _draw_difficulty() -> void:
+	var level := [&"easy", &"normal", &"hard"].find(symbol)
+	for index in 3:
+		var height := 21 + 12 * index
+		var fill := BattleUI.AQUA if index <= level else Color("#e0d7db")
+		draw_style_box(BattleUI.box(fill, 7, BattleUI.NAVY, 2), Rect2(20 + 21 * index, 74 - height, 17, height))
 
 
 func _line(from: Vector2, to: Vector2) -> void:
@@ -106,16 +159,3 @@ func _draw_computer() -> void:
 	for eye in [36, 64]:
 		draw_circle(Vector2(eye, 48), 5, BattleUI.NAVY, true, -1, true)
 	draw_arc(Vector2(50, 57), 11, 0.18, PI - 0.18, 20, BattleUI.NAVY, 4.0, true)
-
-
-func _draw_trophy() -> void:
-	draw_arc(Vector2(25, 35), 15, TAU * 0.25, TAU * 0.77, 22, BattleUI.NAVY, 5.0, true)
-	draw_arc(Vector2(75, 35), 15, -TAU * 0.27, TAU * 0.25, 22, BattleUI.NAVY, 5.0, true)
-	var cup := PackedVector2Array([Vector2(22, 14), Vector2(78, 14), Vector2(73, 46),
-		Vector2(66, 60), Vector2(53, 66), Vector2(53, 79), Vector2(68, 79), Vector2(72, 87),
-		Vector2(28, 87), Vector2(32, 79), Vector2(47, 79), Vector2(47, 66), Vector2(34, 60),
-		Vector2(27, 46)])
-	draw_colored_polygon(cup, BattleUI.GOLD)
-	cup.append(cup[0])
-	draw_polyline(cup, BattleUI.NAVY, 4.0, true)
-	draw_circle(Vector2(50, 39), 8, BattleUI.CREAM, true, -1.0, true)
