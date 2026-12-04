@@ -5,14 +5,31 @@ enum Player { NONE, ONE, TWO }
 
 var game_id: StringName
 var mode: GameMode.Kind
+var difficulty: int
 var player_one_wins := 0
 var player_two_wins := 0
 var draws := 0
 
 
-func _init(selected_game: StringName, selected_mode: GameMode.Kind) -> void:
+func _init(
+	selected_game: StringName, selected_mode: GameMode.Kind, selected_difficulty: int = AiDifficulty.Level.EASY
+) -> void:
 	game_id = selected_game
 	mode = selected_mode
+	difficulty = AiDifficulty.Level.NONE
+	if is_solo():
+		difficulty = selected_difficulty if AiDifficulty.valid(selected_difficulty) else AiDifficulty.Level.EASY
+
+
+func is_solo() -> bool:
+	return mode == GameMode.Kind.SINGLE_PLAYER
+
+
+func player_name(player: int) -> String:
+	if is_solo():
+		return "You" if player == Player.ONE else "CPU"
+	return "Player %d" % player
+
 
 
 func starting_player() -> Player:

@@ -11,6 +11,7 @@ const MAX_FRAME_TIME := 0.1
 var rules := AirHockeyRules.new()
 var physics := AirHockeyPhysics.new()
 var controls := HockeyInput.new()
+var cpu: AirHockeyAI
 
 var _arena: HockeyArena
 var _one_score: Label
@@ -36,6 +37,10 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super._ready()
+	_app_suspended = AppState.application_suspended
+	_app_focused = AppState.application_focused
+	if solo():
+		cpu = AirHockeyAI.new(session.difficulty)
 	var frame := BattleUI.inset(content, 16, 12)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 6)
@@ -66,7 +71,7 @@ func _score_banner(player: GameSession.Player) -> PanelContainer:
 	banner.add_theme_stylebox_override("panel", BattleUI.box(BattleUI.SKY_LIGHT if top else BattleUI.CORAL_LIGHT, 23))
 	var score := BattleUI.label("", 40)
 	score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	banner.add_child(BattleUI.face_opponent(score) if top else score)
+	banner.add_child(BattleUI.face_opponent(score) if top and not solo() else score)
 	if top:
 		_two_score = score
 	else:
@@ -157,6 +162,8 @@ func _step() -> void:
 				_refresh()
 			elif before == State.GOAL_SCORED and rules.state == State.COUNTDOWN:
 				physics.reset()
+				if cpu != null:
+					cpu.reset()
 				_last_count = -1
 				_refresh()
 			elif rules.state == State.COUNTDOWN and ceili(rules.remaining) != _last_count:
@@ -166,7 +173,10 @@ func _step() -> void:
 
 
 func _play_step() -> void:
-	physics.step(controls.target(Player.ONE, physics.one), controls.target(Player.TWO, physics.two))
+	var two_target := controls.target(Player.TWO, physics.two)
+	if cpu != null:
+		two_target = cpu.target(physics.two, physics.puck, physics.velocity)
+	physics.step(controls.target(Player.ONE, physics.one), two_target)
 	if physics.goal != Player.NONE:
 		if rules.score(physics.goal):
 			controls.clear()
@@ -179,6 +189,8 @@ func _play_step() -> void:
 	if physics.recovery != AirHockeyPhysics.Recovery.NONE:
 		if rules.recover():
 			physics.reset()
+			if cpu != null:
+				cpu.reset()
 			controls.clear()
 			_last_count = -1
 			_refresh()
@@ -196,12 +208,14 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey:
 		var rink_to_viewport := _arena.get_global_transform_with_canvas() * _arena.rink_transform()
 		translated = event.xformed_by(rink_to_viewport.affine_inverse())
-	controls.route(translated, physics.one, physics.two, rules.state == State.PLAYING)
+	controls.route(translated, physics.one, physics.two, rules.state == State.PLAYING, not solo())
 
 
 func _suspend() -> void:
 	controls.clear()
 	if rules.pause():
+		if cpu != null:
+			cpu.reset()
 		_step_debt = 0.0
 		AudioManager.stop()
 		_arena.queue_redraw()
@@ -242,8 +256,8 @@ func _show_result(result: GameResult) -> void:
 
 
 func _refresh() -> void:
-	_one_score.text = "PLAYER 1    %d" % rules.player_one_score
-	_two_score.text = "PLAYER 2    %d" % rules.player_two_score
+	_one_score.text = "%s    %d" % [player_name(1).to_upper(), rules.player_one_score]
+	_two_score.text = "%s    %d" % [cpu_caption() if solo() else "PLAYER 2", rules.player_two_score]
 	_overlay.visible = rules.state != State.PLAYING
 	_action.visible = rules.state == State.READY or rules.state == State.PAUSED
 	_action.disabled = not _can_interact()
@@ -263,11 +277,11 @@ func _refresh() -> void:
 			_last_count = count
 		State.GOAL_SCORED:
 			_title.text = "Goal!"
-			_hint.text = "Player %d scores" % rules.last_scorer
+			_hint.text = "You score" if solo() and rules.last_scorer == Player.ONE else "%s scores" % player_name(rules.last_scorer)
 		State.PAUSED:
 			_title.text = "Paused"
 			_hint.text = "Your score and puck position are held."
 			_action.text = "Resume"
 		State.FINISHED:
 			_title.text = "Match complete"
-			_hint.text = "Player %d wins" % rules.last_scorer
+			_hint.text = "You win" if solo() and rules.last_scorer == Player.ONE else "%s wins" % player_name(rules.last_scorer)

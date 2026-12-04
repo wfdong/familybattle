@@ -30,6 +30,13 @@ Family Battle gives two people on the same device a short, offline game they can
 - Fishing Battle gives each player a separate pond and a shared 45-second match clock. Cast, wait for the bite cue and make a fresh press while the window is open. Each player's nth attempt has the same fish, wait and window. The highest total wins and equal scores draw. Results include both catch counts and best catches.
 - Both games require explicit Start and explicit Resume. Backgrounding or focus loss freezes play and clears controls. Fishing preserves waiting and feedback and consumes an interrupted bite as a miss on Resume.
 
+## V0.5
+
+- All six games support offline Single Player at Easy, Normal and Hard alongside Local Two-Player. The human uses Player 1 controls and Player 2 is the CPU.
+- Solo mode shows an upright CPU and difficulty label and rejects human controls for Player 2. Human and computer use the same validated scores, turns and movement.
+- All difficulty levels are available from the start. Easy is the default and the last selection is remembered locally. Play Again keeps mode and difficulty. Tic Tac Toe also keeps series counters and alternates the starter.
+- Solo results identify a human win, CPU win or draw and provide a route to the game's mode choices. CPU decisions stop on interruptions and follow the game's existing resume or restart policy.
+
 ## Future scope
 
-Local computer opponents, Family Mode handicaps, and local tournaments are reserved for future versions.
+Family Mode handicaps and local tournaments are reserved for future versions.

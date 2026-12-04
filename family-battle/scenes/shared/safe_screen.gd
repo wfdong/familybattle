@@ -2,9 +2,23 @@ class_name SafeScreen
 extends Control
 
 var content: MarginContainer
+var session: GameSession
+
+
+func solo() -> bool:
+	return session != null and session.is_solo()
+
+
+func player_name(player: int) -> String:
+	return session.player_name(player) if session != null else "Player %d" % player
+
+
+func cpu_caption() -> String:
+	return "CPU · %s" % AiDifficulty.display_name(session.difficulty)
 
 
 func _ready() -> void:
+	session = AppState.session
 	theme = BattleUI.theme()
 	var background := ColorRect.new()
 	background.color = BattleUI.CREAM

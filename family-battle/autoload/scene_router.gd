@@ -22,7 +22,10 @@ func show_modes(game_id: StringName) -> Error:
 		return ERR_UNAVAILABLE
 	var error := _change_scene(MODES)
 	if error == OK:
+		AudioManager.stop()
 		AppState.selected_game = game
+		AppState.session = null
+		AppState.result = null
 	return error
 
 
@@ -30,18 +33,20 @@ func show_settings() -> Error:
 	return _change_scene(SETTINGS)
 
 
-func start_game(mode: GameMode.Kind) -> Error:
-	return _launch_game(mode, null)
+func start_game(mode: GameMode.Kind, difficulty: int = AiDifficulty.Level.NONE) -> Error:
+	if mode == GameMode.Kind.SINGLE_PLAYER and not AiDifficulty.valid(difficulty):
+		return ERR_INVALID_PARAMETER
+	return _launch_game(mode, difficulty, null)
 
 
-func _launch_game(mode: GameMode.Kind, continuing: GameSession) -> Error:
+func _launch_game(mode: GameMode.Kind, difficulty: int, continuing: GameSession) -> Error:
 	var game := AppState.selected_game
 	if game == null or not game.supports(mode):
 		return ERR_UNAVAILABLE
 	var error := _change_scene(game.scene_path)
 	if error == OK:
 		AudioManager.stop()
-		AppState.session = continuing if continuing != null else GameSession.new(game.id, mode)
+		AppState.session = continuing if continuing != null else GameSession.new(game.id, mode, difficulty)
 		AppState.result = null
 	return error
 
@@ -61,7 +66,7 @@ func play_again() -> Error:
 	if AppState.session == null or AppState.result == null:
 		return ERR_UNAVAILABLE
 	var continuing := AppState.session if AppState.selected_game.keep_session_on_replay else null
-	return _launch_game(AppState.session.mode, continuing)
+	return _launch_game(AppState.session.mode, AppState.session.difficulty, continuing)
 
 
 func _change_scene(path: String) -> Error:

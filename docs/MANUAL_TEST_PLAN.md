@@ -149,3 +149,58 @@ Export and install version 0.4.0 using Xcode's Debug scheme and the [iPhone and 
 | 17 | Background, force-quit and reopen with Airplane Mode still active. Confirm settings persist, the menu loads, and both new games start. |
 
 Synthetic touch and desktop captures verify viewport wiring and layout. Device-specific touch delivery, actual safe areas, haptics and cue latency require these hardware checks.
+
+## V0.5 automated and desktop validation
+
+The independent Godot 4.7.2 headless run passed 580 checks with zero failures. The review preserved all 563 implementation checks, including the 461 V0.4 baseline checks, and added 17 checks. The 1,560 Sumo and 1,456 Air Hockey V0.4 production-solver stress scenarios passed with zero validation failures. Headless import and a 120-frame main menu startup also passed.
+
+| Game | Sample per difficulty | Easy | Normal | Hard |
+| --- | ---: | --- | --- | --- |
+| Tap Battle | 100 ten-second matches | 23.68 mean, 22–25 | 47.81 mean, 46–50 | 78.14 mean, 77–80 |
+| Reaction Battle | 1,000 decisions | 700.008 / 993.485 / 1,299.500 ms | 350.187 / 499.249 / 649.933 ms | 180.200 / 247.466 / 319.878 ms |
+| Air Hockey | 100 rounds | 35 CPU goals, 62 benchmark goals, 3 without goal | 60 CPU goals, 11 benchmark goals, 29 without goal | 81 CPU goals, 4 benchmark goals, 15 without goal |
+| Sumo Battle | 100 rounds | 44 CPU wins, 42 benchmark wins, 14 draws | 47 CPU wins, 40 benchmark wins, 13 draws | 53 CPU wins, 39 benchmark wins, 8 draws |
+| Fishing Battle | 100 matches | 386.50 mean, 150–650, 46.0% catches, 563 misses | 1,195.00 mean, 700–1,800, 82.8% catches, 180 misses | 1,721.50 mean, 1,050–2,200, 93.1% catches, 44 misses |
+
+Reaction values are minimum, mean and maximum. Each difficulty also exercised 490 inclusive draw outcomes and 10 timeout probes. All sampled matches reported zero invalid actions or physics violations. Fishing checked every cast against an independent player with the same opportunity seed and found zero sequence differences. Unfinished Fishing attempts at cutoff are included in total casts and excluded from misses.
+
+For Air Hockey, the puck starts in seeded attacking, approaching and retreating poses. The benchmark uses a capped paddle with periodic aiming and varied aim offsets. A round ends at its first valid goal or after 18 active simulation seconds. Neutral recoveries were 50, 106 and 118. In 36 added stationary top-rail scenarios, the CPU reached the puck in every case without an invalid pose or neutral reset. Sumo starts from rotated, varied separations and uses four repeatable benchmark styles with different steering intervals and strengths. Sumo draws in this benchmark were all timeouts. In 48 added Sumo scenarios with oblique blockers near the shrinking rim, every initial recovery steered inward and no CPU fighter rang out. Same-step double exits are exercised in the V0.4 production stress suite. Benchmark outcomes vary with opponent tactics and do not estimate human win rates.
+
+Hard Tic Tac Toe explores every legal human response and every equally optimal CPU choice. With the human starting, there were 17,434 position visits, 2,528 CPU wins and 3,584 draws. With the CPU starting, there were 26,886 visits, 7,056 CPU wins and 3,584 draws. Both starting orders had zero CPU losses and invalid moves. Position visits include repeated board positions reached through different move orders. A separate bitboard oracle visited all 5,478 distinct reachable positions for each starting side, including lines with non-optimal CPU play. It checked 2,097 CPU turns when the human started and 2,423 when the CPU started, with zero illegal or suboptimal choices.
+
+The simulation batch, including the Tic Tac Toe traversal, took 4.490 seconds of elapsed desktop time in the final Godot 4.7.2 headless run on Apple M3 with macOS 26.6.2. This timing includes the seeded cohorts, original Hard traversal and additional physics scenarios. The independent bitboard oracle ran separately. Mobile frame timing remains unmeasured.
+
+The native macOS probe opened all six games in both modes, used the difficulty controls, checked upright CPU labels, checked that local two-player labels still face opposite ends, and reached human-win, CPU-win and draw screens. It also checked difficulty-preserving replay and returning to mode selection. The captures show actual app scenes at 390 × 844, 320 × 568 and 690 × 920 with simulated insets. Injected clocks and controlled match setup made the captures repeatable. [V0.5 macOS captures](screenshots/v0.5/)
+
+## V0.5 release acceptance record
+
+| Check | Status |
+| --- | --- |
+| Overall physical iPhone and iPad validation | Successful, as reported by the user |
+| Fishing Battle CPU stops acting at the 45-second cutoff on physical devices | **Individually unconfirmed** |
+| Automated checkpoint | 580 of 580 checks passed, including both production-solver stress suites, all seeded AI benchmarks and both Hard Tic Tac Toe verification methods |
+| Release status | **Accepted for continued development** |
+
+A separate headless probe used the live solo Fishing Battle scene with an injected clock and a bite spanning the cutoff. The CPU reeled successfully at 44.999999 seconds of active play. The scene did not evaluate a CPU action at 45.000000 or 45.000001 seconds. Further clock advances and action requests left the score unchanged, and Results displayed that score. These automated observations leave the corresponding physical-device item open.
+
+## V0.5 iPhone and iPad acceptance
+
+Export version 0.5.0 from Godot 4.7.2 using matching iOS templates. Confirm both Xcode target versions and install the Debug build on a physical iPhone and a physical iPad. Run the items on both devices, in portrait, and record the device model, OS version, build, individual results and any observable timing or input issues. Use two people for the local play checks. [iOS build guide](IOS_BUILD_GUIDE.md#v05-export)
+
+1. Enable Airplane Mode and relaunch. From all six game cards, open Local Two-Player and Single Player. Verify Easy, Normal and Hard are available, CPU and difficulty labels are readable upright, the touch targets fit the actual safe area, and each game opens offline.
+2. On a fresh installation or with app settings reset, verify Easy is highlighted. Select Hard, force-quit and relaunch, and verify Hard is remembered. Finish a match, replay twice at the selected difficulty, and use Change Mode or Difficulty to start the same game at a different level.
+3. In each solo game with separate player regions, tap and drag in the CPU region during active play. Verify the CPU never responds to those contacts and the human controls still work. In Tic Tac Toe, tap repeatedly during the CPU turn and verify no extra human mark is placed.
+4. Play Tap Battle at all three levels. Watch for a stationary CPU during countdown, a steady rate during play, and a fixed final score. Pause during play and resume. Verify there is no queued tap burst or stale tap on Resume. Repeat by backgrounding and returning at different points in the cadence.
+5. Play Reaction Battle at each level. Wait through red and yellow, compare CPU reactions with the green cue, try a human false start, and verify scores update once. Switch apps after green and verify Restart Round cancels the previous CPU response.
+6. Play Tic Tac Toe at each level. Try early wins and forks. Replay and let the CPU open the next board. Verify the delay, legal opening and series counters. Background during thinking and verify the board stays put until Resume.
+7. Play Air Hockey at all three levels. Observe defensive recovery, returns near side walls, and attempts to reach a stationary puck at the CPU top rail. Verify the CPU paddle stays wholly in its half. Pause or switch apps during fast play and verify the pose is held and play resumes through the existing countdown.
+8. Play Sumo at all three levels. Verify there is only one interactive joystick in solo, the CPU moves and pushes with ordinary physics, and both fighters obey the shrinking boundary. Try pushing the CPU toward the rim from an angle and observe its inward recovery. Interrupt during a collision or round feedback and verify replay or resume clears previous steering.
+9. Play Fishing at all three levels. Verify the CPU casts on its own, displays fishing feedback and scores only on valid catches. Switch apps during WAIT, BITE and feedback. Verify an interrupted bite counts once as a miss without a late catch and the CPU casts again after feedback. Check both sound settings and haptics where supported.
+10. Check human win, CPU win and draw results. Confirm the score remains stable after match completion and Play Again resets game state. In Tic Tac Toe, Reset Match should clear the series while keeping the selected solo difficulty.
+11. Play each game in Local Two-Player again. Verify opposing labels, simultaneous touches in the split-screen games, independent paddle or joystick ownership, and Tic Tac Toe turns and drag rejection. Check repeated exits and replays then relaunch with Airplane Mode still enabled.
+
+Record playability and difficulty impressions from both devices. The release record above captures the aggregate device report and the individually unconfirmed item.
+
+## V0.6 physical regression checklist
+
+- [ ] **Fishing Battle solo CPU cutoff**. On a physical iPhone and iPad, start Single Player and play until the 45-second active timer expires. Repeat as needed to observe the CPU waiting for or reacting to a bite near zero. Verify that the CPU performs no new cast or reel action once time expires and that its score and catch statistics stay fixed while Results is open. Record the device model, OS, build, difficulty and individual result. Carry-forward status from V0.5 is **individually unconfirmed**.

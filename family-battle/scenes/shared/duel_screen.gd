@@ -1,9 +1,16 @@
 class_name DuelScreen
 extends SafeScreen
-## Foreground and result handling shared by the V0.4 local duels.
+## Foreground and result handling for the local game scenes.
 
 var _application_suspended := false
 var _application_focused := true
+
+
+func _ready() -> void:
+	super._ready()
+	# A scene loaded during a transition can miss an earlier OS notification.
+	_application_suspended = AppState.application_suspended
+	_application_focused = AppState.application_focused
 
 
 func can_interact() -> bool:

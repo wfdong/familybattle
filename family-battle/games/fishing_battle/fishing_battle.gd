@@ -8,6 +8,7 @@ const Outcome := FishingPlayer.Outcome
 const Player := GameSession.Player
 
 var rules := FishingRules.new()
+var cpu: FishingAI
 var touch_router := TouchRouter.new()
 var clock: Callable = Time.get_ticks_usec
 var match_seed: Callable = randi
@@ -26,6 +27,8 @@ var _pause: Button
 
 func _ready() -> void:
 	super._ready()
+	if solo():
+		cpu = FishingAI.new(session.difficulty)
 	var pad := BattleUI.inset(content, 18, 12)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 10)
@@ -51,7 +54,7 @@ func _make_player(number: int) -> PanelContainer:
 	var layout := VBoxContainer.new()
 	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout.add_theme_constant_override("separation", 6)
-	pad.add_child(BattleUI.face_opponent(layout) if top else layout)
+	pad.add_child(BattleUI.face_opponent(layout) if top and not solo() else layout)
 	var header := BattleUI.label("", 33)
 	var pond := FishingPond.new()
 	pond.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -96,7 +99,8 @@ func _make_status() -> VBoxContainer:
 func _action_pressed() -> void:
 	if not can_interact():
 		return
-	if rules.start(match_seed.call()):
+	if rules.state == State.READY:
+		rules.start(match_seed.call())
 		AudioManager.play(AudioManager.Cue.COUNTDOWN)
 	elif not rules.resume():
 		return
@@ -137,6 +141,11 @@ func _sync(play_feedback: bool = true) -> void:
 				or (two_before == FishState.BITE and rules.two.state == FishState.FEEDBACK):
 			if not _bite_active():
 				AudioManager.play(AudioManager.Cue.MISS)
+	if play_feedback and can_interact() and cpu != null and rules.state == State.PLAYING:
+		if cpu.action_due(rules.two.state, rules.elapsed) and _act(Player.TWO):
+			# A stalled frame can pass through WAIT, BITE and feedback before
+			# the next update, so record the state produced by this action now.
+			cpu.observe(rules.two.state, rules.elapsed)
 	_update_controls()
 
 
@@ -150,7 +159,12 @@ func _input(event: InputEvent) -> void:
 		touch_router.release(TouchRouter.MOUSE_CONTACT)
 		return
 	var player := touch_router.route(event, _one_panel.get_global_rect(), _two_panel.get_global_rect(),
-		rules.state == State.PLAYING)
+		rules.state == State.PLAYING, not solo())
+	if _act(player):
+		_update_controls()
+
+
+func _act(player: GameSession.Player) -> bool:
 	if rules.act(player):
 		var fisher := rules.one if player == Player.ONE else rules.two
 		if not _bite_active():
@@ -158,7 +172,8 @@ func _input(event: InputEvent) -> void:
 				AudioManager.play(AudioManager.Cue.CAST)
 			else:
 				AudioManager.play(AudioManager.Cue.GOAL if fisher.outcome == Outcome.CAUGHT else AudioManager.Cue.MISS)
-		_update_controls()
+		return true
+	return false
 
 
 func _pause_match() -> void:
@@ -212,7 +227,8 @@ func _update_player(number: int, view: Dictionary, fisher: FishingPlayer) -> voi
 	pond.player = fisher
 	pond.set_process(rules.state == State.PLAYING)
 	pond.queue_redraw()
-	view.header.text = "PLAYER %d    %d pts" % [number, fisher.score]
+	var computer := number == 2 and solo()
+	view.header.text = "%s    %d pts" % [cpu_caption() if computer else player_name(number).to_upper(), fisher.score]
 	var action_text := "CAST"
 	var hint_text := "Tap your pond to cast"
 	match fisher.state:
@@ -239,10 +255,19 @@ func _update_player(number: int, view: Dictionary, fisher: FishingPlayer) -> voi
 		FishState.FINISHED:
 			action_text = "Finished"
 			hint_text = ""
+	if computer:
+		match fisher.state:
+			FishState.READY_TO_CAST:
+				action_text = "Preparing to cast"
+			FishState.WAITING:
+				action_text = "Waiting"
+			FishState.BITE:
+				action_text = "Fish on the line!"
+		hint_text = C.NAMES[fisher.fish] if fisher.state == FishState.FEEDBACK and fisher.outcome == Outcome.CAUGHT else ""
 	view.action.text = action_text
 	view.hint.text = hint_text
 
 
 func _summary(number: int, fisher: FishingPlayer) -> String:
 	var best_name: String = "No fish caught" if fisher.best < 0 else C.NAMES[fisher.best]
-	return "Player %d · %d caught · %d missed\nBest catch: %s" % [number, fisher.caught, fisher.missed, best_name]
+	return "%s · %d caught · %d missed\nBest catch: %s" % [player_name(number), fisher.caught, fisher.missed, best_name]

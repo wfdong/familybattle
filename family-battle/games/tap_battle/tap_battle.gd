@@ -1,8 +1,10 @@
 class_name TapBattle
-extends SafeScreen
+extends DuelScreen
 
 var rules := TapBattleRules.new()
 var touch_router := TouchRouter.new()
+var clock: Callable = Time.get_ticks_usec
+var cpu: TapBattleAI
 
 var _player_one: PanelContainer
 var _player_two: PanelContainer
@@ -21,6 +23,8 @@ var _last_tick_usec := 0
 
 func _ready() -> void:
 	super._ready()
+	if solo():
+		cpu = TapBattleAI.new(session.difficulty)
 	var padding := BattleUI.inset(content, 20, 20)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 12)
@@ -31,7 +35,7 @@ func _ready() -> void:
 	stack.add_child(_make_controls())
 	_player_one = _make_zone(1, BattleUI.CORAL_LIGHT)
 	stack.add_child(_player_one)
-	_refresh_ui()
+	_update_controls()
 
 
 func _make_zone(player: int, fill: Color) -> PanelContainer:
@@ -57,7 +61,7 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	labels.minimum_size_changed.connect(func() -> void:
 		label_frame.custom_minimum_size = labels.get_combined_minimum_size()
 	)
-	var badge := BattleUI.label("PLAYER %d" % player, 27)
+	var badge := BattleUI.label(cpu_caption() if player == 2 and solo() else player_name(player).to_upper(), 27)
 	var score := BattleUI.label("0", 118)
 	var hint := BattleUI.label("Get ready", 30)
 	labels.add_child(badge)
@@ -66,8 +70,9 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	label_frame.custom_minimum_size = labels.get_combined_minimum_size()
 	if player == 2:
 		labels.name = &"Player2Labels"
-		labels.rotation = PI
-		labels.resized.connect(func() -> void: labels.pivot_offset = labels.size * 0.5)
+		if not solo():
+			labels.rotation = PI
+			labels.resized.connect(func() -> void: labels.pivot_offset = labels.size * 0.5)
 		_two_score = score
 		_two_hint = hint
 	else:
@@ -89,7 +94,7 @@ func _make_controls() -> VBoxContainer:
 	_menu.name = &"MainMenu"
 	_start = BattleUI.button("Start", _start_round, &"CoralButton")
 	_start.name = &"Start"
-	_pause = BattleUI.button("Pause", _suspend_round, &"QuietButton")
+	_pause = BattleUI.button("Pause", _pause_match, &"QuietButton")
 	_pause.name = &"Pause"
 	_resume = BattleUI.button("Resume", _resume_round)
 	_resume.name = &"Resume"
@@ -110,49 +115,55 @@ func _make_controls() -> VBoxContainer:
 
 
 func _start_round() -> void:
-	if rules.start():
-		_last_tick_usec = Time.get_ticks_usec()
+	if can_interact() and rules.start():
+		_last_tick_usec = clock.call()
 		AudioManager.play(AudioManager.Cue.COUNTDOWN)
-		_refresh_ui()
+		_update_controls()
 
 
-func _suspend_round() -> void:
-	_sync_clock()
+func _pause_match() -> void:
+	_sync_clock(false)
 	touch_router.clear()
 	if rules.pause():
 		_last_tick_usec = 0
 		AudioManager.stop()
-		_refresh_ui()
+		_update_controls()
 
 
 func _resume_round() -> void:
-	if rules.resume():
-		_last_tick_usec = Time.get_ticks_usec()
-		_refresh_ui()
+	if can_interact() and rules.resume():
+		_last_tick_usec = clock.call()
+		_update_controls()
 
 
 func _process(_delta: float) -> void:
 	_sync_clock()
 
 
-func _sync_clock() -> void:
+func _sync_clock(allow_cpu: bool = true) -> void:
 	if _last_tick_usec == 0:
 		return
-	var now := Time.get_ticks_usec()
+	var now: int = clock.call()
 	var delta := float(now - _last_tick_usec) / 1_000_000.0
 	_last_tick_usec = now
-	_advance_round(delta)
+	_advance_round(delta, allow_cpu)
 
 
-func _advance_round(delta: float) -> void:
+func _advance_round(delta: float, allow_cpu: bool = true) -> void:
 	var previous_state := rules.state
 	var previous_count := ceili(rules.countdown_left)
 	var previous_time := ceili(rules.round_left)
 	rules.advance(delta)
+	if cpu != null and rules.state == TapBattleRules.State.PLAYING:
+		var elapsed := roundi((TapBattleRules.ROUND_SECONDS - rules.round_left) * 1_000_000)
+		if not allow_cpu or not can_interact():
+			cpu.discard_overdue(elapsed)
+		elif cpu.tap_due(elapsed):
+			_score(GameSession.Player.TWO)
 	_progress.value = rules.round_left
 	if rules.state != previous_state or ceili(rules.countdown_left) != previous_count \
 			or ceili(rules.round_left) != previous_time:
-		_refresh_ui()
+		_update_controls()
 	match rules.state:
 		TapBattleRules.State.COUNTDOWN:
 			if ceili(rules.countdown_left) != previous_count:
@@ -176,29 +187,28 @@ func _show_results(result: GameResult) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _player_one == null or rules.state == TapBattleRules.State.PAUSED:
+	if _player_one == null or not can_interact() or rules.state == TapBattleRules.State.PAUSED:
 		return
 	_sync_clock()
 	if rules.state == TapBattleRules.State.FINISHED:
 		return
 	var player := touch_router.route(
 		event, _player_one.get_global_rect(), _player_two.get_global_rect(),
-		rules.state == TapBattleRules.State.PLAYING
+		rules.state == TapBattleRules.State.PLAYING, not solo()
 	)
+	_score(player)
+
+
+func _score(player: GameSession.Player) -> void:
 	if rules.score(player):
 		_update_scores()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_suspend_round()
 
 
 func _exit_tree() -> void:
 	touch_router.clear()
 
 
-func _refresh_ui() -> void:
+func _update_controls() -> void:
 	var ready_to_start := rules.state == TapBattleRules.State.READY
 	var paused := rules.state == TapBattleRules.State.PAUSED
 	var countdown := rules.state == TapBattleRules.State.COUNTDOWN
@@ -207,6 +217,8 @@ func _refresh_ui() -> void:
 	_menu.visible = ready_to_start or paused
 	_pause.visible = countdown or playing
 	_resume.visible = paused
+	_resume.disabled = not can_interact()
+	_start.disabled = not can_interact()
 	_progress.value = rules.round_left
 	var hint := "Get ready"
 	match rules.state:
@@ -224,7 +236,7 @@ func _refresh_ui() -> void:
 			_status.text = "Time!"
 			hint = "Round over"
 	_one_hint.text = hint
-	_two_hint.text = hint
+	_two_hint.text = ("Tapping" if playing else "") if solo() else hint
 	_update_scores()
 
 

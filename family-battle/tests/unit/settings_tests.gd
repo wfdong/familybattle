@@ -10,6 +10,7 @@ static func run(check: Callable) -> void:
 	settings.vibration_enabled = false
 	check.call("Missing settings restores defaults", settings.load_from(path) == ERR_FILE_NOT_FOUND
 		and settings.sound_enabled and settings.vibration_enabled)
+	check.call("First-time CPU difficulty is Easy", settings.ai_difficulty == AiDifficulty.Level.EASY)
 
 	settings.sound_enabled = false
 	settings.vibration_enabled = true
@@ -25,6 +26,12 @@ static func run(check: Callable) -> void:
 		and restored.load_from(path) != OK and restored.sound_enabled and restored.vibration_enabled)
 	check.call("Invalid setting types default independently", _write(path, '{"sound":"off","vibration":false}')
 		and restored.load_from(path) == OK and restored.sound_enabled and not restored.vibration_enabled)
+	settings.ai_difficulty = AiDifficulty.Level.HARD
+	check.call("The last CPU difficulty persists with the device settings",
+		settings.save_to(path) == OK and restored.load_from(path) == OK and restored.ai_difficulty == AiDifficulty.Level.HARD)
+	check.call("An invalid saved difficulty safely falls back to Easy",
+		_write(path, '{"ai_difficulty":1.2}') and restored.load_from(path) == OK
+		and restored.ai_difficulty == AiDifficulty.Level.EASY)
 	check.call("Valid JSON with a non-object root restores safe defaults", _write(path, "[]")
 		and restored.load_from(path) == ERR_INVALID_DATA
 		and restored.sound_enabled and restored.vibration_enabled)

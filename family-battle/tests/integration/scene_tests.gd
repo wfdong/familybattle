@@ -14,7 +14,9 @@ static func run(tree: SceneTree, check: Callable) -> void:
 			playable.append(game)
 	var playable_ids: Array[StringName] = []
 	for game in playable:
-		if ResourceLoader.exists(game.scene_path) and game.supported_modes == [GameMode.Kind.LOCAL_TWO_PLAYER]:
+		if ResourceLoader.exists(game.scene_path) and game.supported_modes == [
+			GameMode.Kind.LOCAL_TWO_PLAYER, GameMode.Kind.SINGLE_PLAYER,
+		]:
 			playable_ids.append(game.id)
 	check.call("Registry contains six distinct games and exactly six playable local games",
 		games.size() == 6 and ids.size() == 6 and playable.size() == 6
@@ -153,6 +155,7 @@ static func _lifecycle_regressions(tree: SceneTree, check: Callable) -> void:
 			var frozen := battle.rules.countdown_left
 			check.call("Backgrounding accounts for elapsed time before the countdown freezes",
 				battle.rules.state == State.PAUSED and before - frozen >= 0.99 and frozen > 0.0)
+			battle.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 			_button(tree, &"Resume").pressed.emit()
 		battle._advance_round(3.0)
 		tree.root.push_input(press, true)

@@ -15,7 +15,7 @@ func _ready() -> void:
 	logo.custom_minimum_size = Vector2(0, 132)
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(logo)
-	add_heading("Family Battle", "Play together. Laugh together.")
+	add_heading("Family Battle", "Play solo or share a screen.")
 
 	_grid = GridContainer.new()
 	_grid.columns = 2

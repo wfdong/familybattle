@@ -102,6 +102,6 @@ static func face_opponent(labels: Control) -> Control:
 
 
 static func series_caption(session: GameSession) -> String:
-	return "Player 1  %d    ·    Draws  %d    ·    Player 2  %d" % [
-		session.player_one_wins, session.draws, session.player_two_wins,
+	return "%s  %d    ·    Draws  %d    ·    %s  %d" % [
+		session.player_name(1), session.player_one_wins, session.draws, session.player_name(2), session.player_two_wins,
 	]

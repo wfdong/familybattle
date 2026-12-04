@@ -15,15 +15,15 @@ var _keys: Dictionary[Key, GameSession.Player] = {}
 
 
 # Positional events must be transformed from the viewport to rink units.
-func route(event: InputEvent, one: Vector2, two: Vector2, live: bool) -> void:
+func route(event: InputEvent, one: Vector2, two: Vector2, live: bool, allow_two: bool = true) -> void:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	if event is InputEventKey:
-		_route_key(event, live)
+		_route_key(event, live, allow_two)
 	elif event is InputEventScreenTouch:
-		_contact(event, event.index, event.position, one, two, live)
+		_contact(event, event.index, event.position, one, two, live, allow_two)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_contact(event, TouchRouter.MOUSE_CONTACT, event.position, one, two, live)
+		_contact(event, TouchRouter.MOUSE_CONTACT, event.position, one, two, live, allow_two)
 	elif live and event is InputEventScreenDrag:
 		_drag(event.index, event.position)
 	elif event is InputEventMouseMotion:
@@ -57,11 +57,11 @@ func clear() -> void:
 
 
 func _contact(
-	event: InputEvent, index: int, point: Vector2, one: Vector2, two: Vector2, live: bool
+	event: InputEvent, index: int, point: Vector2, one: Vector2, two: Vector2, live: bool, allow_two: bool
 ) -> void:
 	var origin := router.controller_of(index)
 	var acquired := router.route(event, C.ONE_REGION, C.TWO_REGION,
-		live and _can_acquire(point, one, two))
+		live and _can_acquire(point, one, two), allow_two)
 	if origin != Player.NONE and router.controller_of(index) == Player.NONE:
 		_drop_drag(origin)
 	if acquired != Player.NONE:
@@ -89,7 +89,7 @@ func _drag(index: int, point: Vector2) -> void:
 		_targets[player] = point + _offsets[player]
 
 
-func _route_key(event: InputEventKey, live: bool) -> void:
+func _route_key(event: InputEventKey, live: bool, allow_two: bool) -> void:
 	var key := event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	if not KEY_DIRECTIONS.has(key) or event.echo:
 		return
@@ -98,4 +98,4 @@ func _route_key(event: InputEventKey, live: bool) -> void:
 	elif not _keys.has(key):
 		var player := Player.ONE if key in [KEY_W, KEY_A, KEY_S, KEY_D] else Player.TWO
 		# Keep rejected keys until release so a held key cannot take over later.
-		_keys[key] = player if live and not _targets.has(player) else Player.NONE
+		_keys[key] = player if live and (allow_two or player == Player.ONE) and not _targets.has(player) else Player.NONE

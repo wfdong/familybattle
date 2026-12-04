@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+### Stable release checkpoint
+
+- Accepted for continued development after the user reported successful overall validation on physical iPhone and iPad.
+- All 580 automated checks passed at the checkpoint, including both physics stress suites, all seeded AI benchmarks and exhaustive Hard Tic Tac Toe verification. Godot 4.7.2 headless import and 120-frame startup passed.
+- A separate live-scene probe verified the Fishing CPU cutoff at 45 seconds. This specific physical-device check remains individually unconfirmed and carries forward to the V0.6 physical regression checklist. [V0.5 acceptance record](docs/MANUAL_TEST_PLAN.md#v05-release-acceptance-record)
+
+### Changes
+
+- Added offline single-player Easy, Normal and Hard modes for all six games. Local two-player remains available.
+- Added computer controllers that use existing gameplay actions and physics limits, including complete Minimax for Hard Tic Tac Toe.
+- Added CPU labels and difficulty selection, solo results, replay at the same difficulty and locally remembered difficulty.
+- All 563 automated checks passed, including the V0.4 baseline, both production physics stress suites, and the new AI simulations. Exhaustive Hard Tic Tac Toe traversal returned zero CPU losses for both starting orders. Headless import, 120-frame startup and native macOS validation passed.
+- The independent review fixed overdue Tap actions after interruption, Fishing CPU casts after skipped phases and seed draws on Resume, Air Hockey CPU recovery at the top rail, and Sumo CPU steering near the shrinking rim. All 580 checks passed, with 17 added. An independent Tic Tac Toe oracle verified every reachable CPU turn.
+
 ## 0.4.0
 
 ### Stable release checkpoint

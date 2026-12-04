@@ -14,15 +14,15 @@ var _stick: Dictionary[GameSession.Player, Vector2] = {}
 var _keys: Dictionary[Key, GameSession.Player] = {}
 
 
-func route(event: InputEvent, one: Rect2, two: Rect2, live: bool) -> void:
+func route(event: InputEvent, one: Rect2, two: Rect2, live: bool, allow_two: bool = true) -> void:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	if event is InputEventKey:
-		_key(event, live)
+		_key(event, live, allow_two)
 	elif event is InputEventScreenTouch:
-		_contact(event, event.index, event.position, one, two, live)
+		_contact(event, event.index, event.position, one, two, live, allow_two)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_contact(event, TouchRouter.MOUSE_CONTACT, event.position, one, two, live)
+		_contact(event, TouchRouter.MOUSE_CONTACT, event.position, one, two, live, allow_two)
 	elif live and event is InputEventScreenDrag:
 		_drag(event.index, event.position)
 	elif event is InputEventMouseMotion:
@@ -49,10 +49,10 @@ func clear() -> void:
 	_keys.clear()
 
 
-func _contact(event: InputEvent, index: int, point: Vector2, one: Rect2, two: Rect2, live: bool) -> void:
+func _contact(event: InputEvent, index: int, point: Vector2, one: Rect2, two: Rect2, live: bool, allow_two: bool) -> void:
 	var previous := router.controller_of(index)
 	var origin := Player.ONE if one.has_point(point) else Player.TWO
-	var acquired := router.route(event, one, two, live and origin not in _keys.values())
+	var acquired := router.route(event, one, two, live and origin not in _keys.values(), allow_two)
 	if previous != Player.NONE and router.controller_of(index) == Player.NONE:
 		_anchor.erase(previous)
 		_stick.erase(previous)
@@ -78,7 +78,7 @@ func _drag(index: int, point: Vector2) -> void:
 	_stick[player] = offset.normalized() * strength
 
 
-func _key(event: InputEventKey, live: bool) -> void:
+func _key(event: InputEventKey, live: bool, allow_two: bool) -> void:
 	var key := event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	if not KEYS.has(key) or event.echo:
 		return
@@ -86,4 +86,4 @@ func _key(event: InputEventKey, live: bool) -> void:
 		_keys.erase(key)
 	elif not _keys.has(key):
 		var player := Player.ONE if key in [KEY_W, KEY_A, KEY_S, KEY_D] else Player.TWO
-		_keys[key] = player if live and not _stick.has(player) else Player.NONE
+		_keys[key] = player if live and (allow_two or player == Player.ONE) and not _stick.has(player) else Player.NONE

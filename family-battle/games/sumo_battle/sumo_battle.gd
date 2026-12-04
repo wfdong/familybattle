@@ -5,10 +5,13 @@ const C := preload("res://games/sumo_battle/sumo_config.gd")
 const State := SumoRules.State
 const Outcome := SumoRules.Outcome
 const Player := GameSession.Player
+const CPU_CAPTIONS := ["Approaching", "Pushing", "Moving inward", "Repositioning"]
 
 var rules := SumoRules.new()
 var physics := SumoPhysics.new()
 var controls := SumoInput.new()
+var cpu: SumoAI
+var _cpu_status: Label
 
 var _arena: SumoArena
 var _stick_one: Stick
@@ -28,6 +31,8 @@ var _contact_cooldown := 0
 
 func _ready() -> void:
 	super._ready()
+	if solo():
+		cpu = SumoAI.new(session.difficulty)
 	var padding := BattleUI.inset(content, 18, 12)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
@@ -74,12 +79,18 @@ func _player_controls(player: GameSession.Player) -> VBoxContainer:
 	banner.add_theme_stylebox_override("panel", BattleUI.box(accent.lightened(0.38), 18))
 	var score := BattleUI.label("", 33)
 	score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	banner.add_child(BattleUI.face_opponent(score) if top else score)
+	banner.add_child(BattleUI.face_opponent(score) if top and not solo() else score)
 	var stick := Stick.new()
 	stick.name = &"StickTwo" if top else &"StickOne"
 	stick.player = player
 	stick.accent = accent
 	stick.controller = controls
+	if top and solo():
+		stick.controller = null
+		_cpu_status = BattleUI.label("", 28, BattleUI.MUTED)
+		_cpu_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		stick.add_child(_cpu_status)
+		_cpu_status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if top:
 		_stick_two = stick
 		_two_score = score
@@ -143,7 +154,10 @@ func _physics_process(delta: float) -> void:
 func _step() -> void:
 	var previous := rules.state
 	if previous == State.PLAYING:
-		physics.step(controls.movement(Player.ONE), controls.movement(Player.TWO))
+		var two_move := controls.movement(Player.TWO)
+		if cpu != null:
+			two_move = cpu.movement(physics.two, physics.one, physics.one_velocity, C.radius_at(rules.active_ticks))
+		physics.step(controls.movement(Player.ONE), two_move)
 		rules.step(physics.one, physics.two)
 		_contact_cooldown = maxi(_contact_cooldown - 1, 0)
 		if physics.collided and _contact_cooldown == 0 and rules.state == State.PLAYING:
@@ -155,6 +169,8 @@ func _step() -> void:
 		match rules.state:
 			State.COUNTDOWN:
 				physics.reset()
+				if cpu != null:
+					cpu.reset()
 				AudioManager.play(AudioManager.Cue.COUNTDOWN)
 			State.PLAYING:
 				AudioManager.play(AudioManager.Cue.START)
@@ -169,7 +185,7 @@ func _step() -> void:
 
 func _input(event: InputEvent) -> void:
 	if is_node_ready() and can_interact():
-		controls.route(event, _stick_one.get_global_rect(), _stick_two.get_global_rect(), rules.state == State.PLAYING)
+		controls.route(event, _stick_one.get_global_rect(), _stick_two.get_global_rect(), rules.state == State.PLAYING, not solo())
 		_stick_one.queue_redraw()
 		_stick_two.queue_redraw()
 
@@ -177,6 +193,8 @@ func _input(event: InputEvent) -> void:
 func _pause_match() -> void:
 	controls.clear()
 	if rules.pause():
+		if cpu != null:
+			cpu.reset()
 		AudioManager.stop()
 		_update_controls()
 		_redraw()
@@ -193,8 +211,10 @@ func _redraw() -> void:
 
 
 func _update_controls() -> void:
-	_one_score.text = "PLAYER 1    %d" % rules.one_score
-	_two_score.text = "PLAYER 2    %d" % rules.two_score
+	_one_score.text = "%s    %d" % [player_name(1).to_upper(), rules.one_score]
+	_two_score.text = "%s    %d" % [cpu_caption() if solo() else "PLAYER 2", rules.two_score]
+	if _cpu_status != null:
+		_cpu_status.text = CPU_CAPTIONS[cpu.tactic] if rules.state == State.PLAYING else ""
 	_timer.text = "%d s" % ceili(float(C.ROUND_TICKS - rules.active_ticks) / C.HZ)
 	_overlay.visible = rules.state != State.PLAYING
 	_action.visible = rules.state in [State.READY, State.PAUSED]
@@ -219,7 +239,7 @@ func _update_controls() -> void:
 				_overlay_hint.text = "Time’s up" if rules.outcome == Outcome.TIMEOUT else "Both left the ring"
 			else:
 				var winner := 1 if rules.outcome == Outcome.ONE_WINS else 2
-				_overlay_title.text = "Player %d wins!" % winner
+				_overlay_title.text = "You win!" if solo() and winner == 1 else "%s wins!" % player_name(winner)
 				_overlay_hint.text = "Round point" if rules.state == State.ROUND_RESULT else "Match complete"
 
 
@@ -234,6 +254,8 @@ class Stick extends Control:
 		resized.connect(queue_redraw)
 
 	func _draw() -> void:
+		if controller == null:
+			return
 		var center := size * 0.5
 		var direction := controller.movement(player)
 		draw_circle(center, 64, Color("#eee4d2"), true, -1, true)

@@ -9,6 +9,13 @@ func _ready() -> void:
 	preferences.load_from(SETTINGS_PATH)
 
 
+func set_ai_difficulty(level: int) -> Error:
+	if not AiDifficulty.valid(level):
+		return ERR_INVALID_PARAMETER
+	preferences.ai_difficulty = level as AiDifficulty.Level
+	return preferences.save_to(SETTINGS_PATH)
+
+
 func set_sound_enabled(enabled: bool) -> Error:
 	preferences.sound_enabled = enabled
 	return preferences.save_to(SETTINGS_PATH)

@@ -1,5 +1,5 @@
 class_name ReactionBattle
-extends SafeScreen
+extends DuelScreen
 
 const State := ReactionBattleRules.State
 const Outcome := ReactionBattleRules.Outcome
@@ -9,6 +9,7 @@ var rules := ReactionBattleRules.new()
 var touch_router := TouchRouter.new()
 var clock: Callable = Time.get_ticks_usec
 var draw_ready_delay: Callable = _random_ready_delay
+var cpu: ReactionBattleAI
 
 var _one_zone: PanelContainer
 var _two_zone: PanelContainer
@@ -24,6 +25,8 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	super._ready()
+	if solo():
+		cpu = ReactionBattleAI.new(session.difficulty)
 	_rng.randomize()
 	var padding := BattleUI.inset(content, 20, 20)
 	var stack := VBoxContainer.new()
@@ -34,7 +37,7 @@ func _ready() -> void:
 	stack.add_child(_two_zone)
 	stack.add_child(_make_center())
 	stack.add_child(_one_zone)
-	_refresh()
+	_update_controls()
 
 
 func _make_zone(player: int, fill: Color) -> PanelContainer:
@@ -50,12 +53,12 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	var labels := VBoxContainer.new()
 	labels.add_theme_constant_override("separation", 0)
 	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	labels.add_child(BattleUI.label("PLAYER %d" % player, 27))
+	labels.add_child(BattleUI.label(cpu_caption() if player == 2 and solo() else player_name(player).to_upper(), 27))
 	var score := BattleUI.label("0", 105)
 	labels.add_child(score)
 	if player == 2:
 		_two_score = score
-		center.add_child(BattleUI.face_opponent(labels))
+		center.add_child(labels if solo() else BattleUI.face_opponent(labels))
 	else:
 		_one_score = score
 		center.add_child(labels)
@@ -88,9 +91,13 @@ func _make_center() -> VBoxContainer:
 
 
 func _start_round() -> void:
+	if not can_interact():
+		return
 	if rules.start_round(clock.call(), draw_ready_delay.call()):
+		if cpu != null:
+			cpu.clear()
 		AudioManager.play(AudioManager.Cue.COUNTDOWN)
-		_refresh()
+		_update_controls()
 
 
 func _random_ready_delay() -> int:
@@ -98,14 +105,22 @@ func _random_ready_delay() -> int:
 
 
 func _process(_delta: float) -> void:
+	if not can_interact():
+		return
 	var previous := rules.state
-	rules.advance(clock.call())
+	var now: int = clock.call()
+	_submit_cpu(now)
+	rules.advance(now)
 	if rules.state == previous:
 		return
-	_refresh()
+	_update_controls()
 	if rules.state == State.GO:
+		if cpu != null:
+			cpu.see_green(now)
 		AudioManager.play(AudioManager.Cue.START)
 	elif rules.state == State.ROUND_RESULT or rules.state == State.MATCH_RESULT:
+		if cpu != null:
+			cpu.clear()
 		AudioManager.play(AudioManager.Cue.FINISH)
 		AudioManager.vibrate_round_end()
 		if rules.state == State.MATCH_RESULT:
@@ -115,26 +130,37 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_node_ready():
+	if not is_node_ready() or not can_interact():
 		return
 	var at: int = clock.call()
+	_submit_cpu(at)
 	var phase := rules.signal_state
 	var live := phase == State.WAIT or phase == State.ARMED or phase == State.GO
-	var player := touch_router.route(event, _one_zone.get_global_rect(), _two_zone.get_global_rect(), live)
+	var player := touch_router.route(event, _one_zone.get_global_rect(), _two_zone.get_global_rect(), live, not solo())
 	if player != Player.NONE:
 		rules.press(player, at)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		touch_router.clear()
-		if rules.interrupt():
-			AudioManager.stop()
-			_refresh()
+func _submit_cpu(now: int) -> void:
+	if cpu == null or rules.signal_state != State.GO:
+		return
+	var scheduled := cpu.take_response(now)
+	if scheduled != AiSchedule.NONE:
+		rules.press(Player.TWO, scheduled)
+
+
+func _pause_match() -> void:
+	touch_router.clear()
+	if cpu != null:
+		cpu.clear()
+	if rules.interrupt():
+		AudioManager.stop()
 
 
 func _exit_tree() -> void:
 	touch_router.clear()
+	if cpu != null:
+		cpu.clear()
 
 
 func _show_match_result(result: GameResult) -> void:
@@ -142,13 +168,14 @@ func _show_match_result(result: GameResult) -> void:
 		SceneRouter.show_results(result)
 
 
-func _refresh() -> void:
+func _update_controls() -> void:
 	_one_score.text = str(rules.player_one_score)
 	_two_score.text = str(rules.player_two_score)
 	_light.phase = rules.signal_state
 	_light.queue_redraw()
 	_action.visible = rules.state in [State.READY, State.ROUND_RESULT, State.PAUSED]
 	_menu.visible = _action.visible
+	_action.disabled = not can_interact()
 	match rules.signal_state:
 		State.READY:
 			_heading.text = "Reaction Battle"
@@ -168,8 +195,11 @@ func _refresh() -> void:
 			_detail.text = "Your scores are saved for this match."
 			_action.text = "Restart Round"
 		State.ROUND_RESULT, State.MATCH_RESULT:
-			var won_round := rules.round_winner != Player.NONE
-			_heading.text = "Player %d wins the round!" % rules.round_winner if won_round else "Draw!"
+			_heading.text = "Draw!"
+			if rules.round_winner != Player.NONE:
+				_heading.text = "You win the round!" if solo() and rules.round_winner == Player.ONE else (
+					"%s wins the round!" % player_name(rules.round_winner)
+				)
 			if rules.outcome == Outcome.TIMEOUT:
 				_heading.text = "Time’s up!"
 			_detail.text = _result_summary()
@@ -184,12 +214,12 @@ func _result_summary() -> String:
 			return "Both players tapped early."
 		Outcome.FALSE_START:
 			var early := 2 if rules.round_winner == Player.ONE else 1
-			return "Player %d tapped before green." % early
+			return "%s tapped before green." % player_name(early)
 	var times := PackedStringArray()
 	for player: GameSession.Player in [Player.ONE, Player.TWO]:
 		var usec := rules.reaction_usec(player)
 		if usec != ReactionBattleRules.NO_PRESS:
-			times.append("Player %d  %.1f ms" % [player, usec / 1000.0])
+			times.append("%s  %.1f ms" % [player_name(player), usec / 1000.0])
 	return "    ·    ".join(times)
 
 

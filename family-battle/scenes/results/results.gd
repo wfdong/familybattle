@@ -10,10 +10,13 @@ func _ready() -> void:
 	var headline := "Draw!"
 	match result.winner:
 		GameResult.Winner.PLAYER_ONE:
-			headline = "Player 1 wins!"
+			headline = "You Win!" if solo() else "Player 1 wins!"
 		GameResult.Winner.PLAYER_TWO:
-			headline = "Player 2 wins!"
-	add_heading(headline, AppState.selected_game.display_name)
+			headline = "CPU Wins!" if solo() else "Player 2 wins!"
+	var subtitle := AppState.selected_game.display_name
+	if solo():
+		subtitle += " · " + AiDifficulty.display_name(session.difficulty)
+	add_heading(headline, subtitle)
 
 	if result is TicTacToeResult:
 		var board := TicTacToeBoard.new()
@@ -37,10 +40,16 @@ func _ready() -> void:
 	body.add_child(again)
 	if result is TicTacToeResult:
 		var reset := BattleUI.button(
-			"Reset Match", SceneRouter.start_game.bind(AppState.session.mode), &"QuietButton"
+			"Reset Match", SceneRouter.start_game.bind(session.mode, session.difficulty), &"QuietButton"
 		)
 		reset.name = &"ResetMatch"
 		body.add_child(reset)
+	if solo():
+		var mode := BattleUI.button(
+			"Change Mode or Difficulty", SceneRouter.show_modes.bind(session.game_id), &"QuietButton"
+		)
+		mode.name = &"ChangeMode"
+		body.add_child(mode)
 	add_menu_button().name = &"MainMenu"
 
 
@@ -52,6 +61,6 @@ func _score_card(player: int, score: int, fill: Color) -> PanelContainer:
 	var labels := VBoxContainer.new()
 	labels.add_theme_constant_override("separation", 2)
 	padding.add_child(labels)
-	labels.add_child(BattleUI.label("Player %d" % player, 27))
+	labels.add_child(BattleUI.label(player_name(player), 27))
 	labels.add_child(BattleUI.label(str(score), 74))
 	return panel

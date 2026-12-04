@@ -14,10 +14,13 @@ var _player_contacts: Dictionary[GameSession.Player, int] = {}
 
 
 func route(
-	event: InputEvent, player_one: Rect2, player_two: Rect2, accept_new_presses: bool = true
+	event: InputEvent, player_one: Rect2, player_two: Rect2,
+	accept_new_presses: bool = true, allow_two: bool = true
 ) -> GameSession.Player:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return Player.NONE
+	if not allow_two:
+		player_two = Rect2()
 	if event is InputEventScreenTouch:
 		if event.canceled or not event.pressed:
 			release(event.index)
@@ -41,6 +44,8 @@ func route(
 			KEY_A:
 				return _route_key(event, KEY_ONE_CONTACT, Player.ONE, accept_new_presses)
 			KEY_L:
+				if not allow_two:
+					return Player.NONE
 				return _route_key(event, KEY_TWO_CONTACT, Player.TWO, accept_new_presses)
 	return Player.NONE
 
