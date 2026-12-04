@@ -12,16 +12,20 @@ static func run(check: Callable) -> void:
 	for starter in [P.ONE, P.TWO]:
 		var visited: Dictionary[int, bool] = {}
 		var stats := {"cpu_turns": 0, "suboptimal": 0, "illegal": 0}
-		_verify_board(0, 0, starter, cpu, visited, oracle, stats)
+		var hints := {"turns": 0, "suboptimal": 0, "illegal": 0}
+		_verify_board(0, 0, starter, cpu, visited, oracle, stats, hints)
 		print("AI REVIEW TIC TAC TOE ORACLE, %s starts: %d unique positions, %s" % [
 			"human" if starter == P.ONE else "CPU", visited.size(), str(stats)])
 		check.call("Hard Tic Tac Toe agrees with an independent bitboard oracle on every reachable CPU turn when %s starts" % (
 			"human" if starter == P.ONE else "CPU"),
 			visited.size() == 5_478 and stats.cpu_turns > 2_000 and stats.suboptimal == 0 and stats.illegal == 0)
+		print("FAMILY TIC TAC TOE ORACLE, Player %d starts: %s" % [starter, str(hints)])
+		check.call("Family Super Help agrees with the independent bitboard oracle for both players when Player %d starts" % starter,
+			hints.turns == 4_520 and hints.suboptimal == 0 and hints.illegal == 0)
 
 
 static func _verify_board(one: int, two: int, turn: int, cpu: TicTacToeAI,
-		visited: Dictionary[int, bool], oracle: Dictionary[int, int], stats: Dictionary) -> void:
+		visited: Dictionary[int, bool], oracle: Dictionary[int, int], stats: Dictionary, hints: Dictionary) -> void:
 	var key := _key(one, two, turn)
 	if visited.has(key):
 		return
@@ -29,13 +33,22 @@ static func _verify_board(one: int, two: int, turn: int, cpu: TicTacToeAI,
 	var occupied := one | two
 	if _wins(one) or _wins(two) or occupied == FULL:
 		return
+	var board := PackedInt32Array()
+	for cell in 9:
+		var bit := 1 << cell
+		board.append(P.ONE if (one & bit) != 0 else (P.TWO if (two & bit) != 0 else P.NONE))
+	var optimum := _value(one, two, turn, oracle)
+	var hint := cpu.suggest(board, turn as GameSession.Player, FamilyModeConfig.Level.SUPER)
+	hints.turns += 1
+	if hint < 0 or hint > 8 or (occupied & (1 << hint)) != 0:
+		hints.illegal += 1
+	else:
+		var mark := 1 << hint
+		var after := _value(one | mark, two, P.TWO, oracle) if turn == P.ONE else _value(one, two | mark, P.ONE, oracle)
+		if after != optimum:
+			hints.suboptimal += 1
 	if turn == P.TWO:
 		stats.cpu_turns += 1
-		var board := PackedInt32Array()
-		for cell in 9:
-			var bit := 1 << cell
-			board.append(P.ONE if (one & bit) != 0 else (P.TWO if (two & bit) != 0 else P.NONE))
-		var optimum := _value(one, two, P.TWO, oracle)
 		var choices := cpu.optimal_moves(board)
 		if choices.is_empty() or not choices.has(cpu.choose(board)):
 			stats.illegal += 1
@@ -49,9 +62,9 @@ static func _verify_board(one: int, two: int, turn: int, cpu: TicTacToeAI,
 		var bit := 1 << cell
 		if (occupied & bit) == 0:
 			if turn == P.ONE:
-				_verify_board(one | bit, two, P.TWO, cpu, visited, oracle, stats)
+				_verify_board(one | bit, two, P.TWO, cpu, visited, oracle, stats, hints)
 			else:
-				_verify_board(one, two | bit, P.ONE, cpu, visited, oracle, stats)
+				_verify_board(one, two | bit, P.ONE, cpu, visited, oracle, stats, hints)
 
 
 static func _value(one: int, two: int, turn: int, oracle: Dictionary[int, int]) -> int:

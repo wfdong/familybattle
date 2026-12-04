@@ -25,6 +25,8 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	super._ready()
+	if session != null and session.family != null:
+		rules = ReactionBattleRules.new(session.family)
 	if solo():
 		cpu = ReactionBattleAI.new(session.difficulty)
 	_rng.randomize()
@@ -53,7 +55,7 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	var labels := VBoxContainer.new()
 	labels.add_theme_constant_override("separation", 0)
 	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	labels.add_child(BattleUI.label(cpu_caption() if player == 2 and solo() else player_name(player).to_upper(), 27))
+	labels.add_child(BattleUI.label(player_caption(player), 27))
 	var score := BattleUI.label("0", 105)
 	labels.add_child(score)
 	if player == 2:
@@ -219,8 +221,14 @@ func _result_summary() -> String:
 	for player: GameSession.Player in [Player.ONE, Player.TWO]:
 		var usec := rules.reaction_usec(player)
 		if usec != ReactionBattleRules.NO_PRESS:
-			times.append("%s  %.1f ms" % [player_name(player), usec / 1000.0])
-	return "    ·    ".join(times)
+			if rules.allowance_usec(player) > 0:
+				times.append("%s  %.1f ms raw · −%d ms help → %.1f ms effective" % [
+					player_name(player), usec / 1000.0, roundi(rules.allowance_usec(player) / 1000.0),
+					rules.effective_usec(player) / 1000.0,
+				])
+			else:
+				times.append("%s  %.1f ms" % [player_name(player), usec / 1000.0])
+	return ("\n" if session != null and session.family != null else "    ·    ").join(times)
 
 
 class TrafficLight extends Control:

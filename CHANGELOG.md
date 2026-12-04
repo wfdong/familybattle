@@ -1,12 +1,28 @@
 # Changelog
 
+## 0.6.0
+
+### Stable release checkpoint
+
+- Release readiness **PASS**. The user confirmed that all manual acceptance checks passed on physical iPhone and iPad, including that the Fishing Battle Computer stops casting, reeling and scoring at the 45-second cutoff.
+- All 785 automated checks passed on Godot 4.7.2. The checkpoint reran both standard and Family Mode physics suites, the AI benchmarks, exhaustive Hard Tic Tac Toe and the Family hint oracle. Headless import and 120-frame startup passed.
+- The targeted Air Hockey extreme-condition benchmark recorded 350 legal goals and 3,250 neutral recoveries across 3,600 two-paddle pursuit scenarios. These observations are retained for future gameplay review. [V0.6 validation record](docs/MANUAL_TEST_PLAN.md#v06-automated-and-desktop-validation)
+
+### Changes
+
+- Added Family Mode to all six games. Either player can receive A Little Help, More Help, or Super Help. Setup previews the effect, gameplay shows a star, and replay preserves the selection.
+- Added transparent tap scoring, effective reaction times, Tic Tac Toe hints, per-end Air Hockey geometry, unequal-mass Sumo physics, and extended Fishing reel windows.
+- Uses Computer in solo gameplay and results, with an original robot icon in difficulty selection. The standard 1 Player and 2 Players options remain available.
+- Godot 4.7.2 passed 753 automated checks, including the V0.5 baseline, both original physics stress suites, and 1,200 new Family Mode scenarios per solver. Headless import, startup and native macOS validation passed.
+- The independent review rejected invalid Family setup prefills before navigation and added a checkmark to the selected player. All 785 checks passed. Additional validation covered 3,600 two-paddle Hockey scenarios, 9,040 Family Tic Tac Toe hint decisions, and exact solo Fishing cast and reel cutoffs.
+
 ## 0.5.0
 
 ### Stable release checkpoint
 
 - Accepted for continued development after the user reported successful overall validation on physical iPhone and iPad.
 - All 580 automated checks passed at the checkpoint, including both physics stress suites, all seeded AI benchmarks and exhaustive Hard Tic Tac Toe verification. Godot 4.7.2 headless import and 120-frame startup passed.
-- A separate live-scene probe verified the Fishing CPU cutoff at 45 seconds. This specific physical-device check remains individually unconfirmed and carries forward to the V0.6 physical regression checklist. [V0.5 acceptance record](docs/MANUAL_TEST_PLAN.md#v05-release-acceptance-record)
+- A separate live-scene probe verified the Fishing CPU cutoff at 45 seconds. The individual physical-device check was carried forward from V0.5 and closed at the V0.6 checkpoint. [V0.5 acceptance record](docs/MANUAL_TEST_PLAN.md#v05-release-acceptance-record)
 
 ### Changes
 

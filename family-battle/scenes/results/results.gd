@@ -12,11 +12,19 @@ func _ready() -> void:
 		GameResult.Winner.PLAYER_ONE:
 			headline = "You Win!" if solo() else "Player 1 wins!"
 		GameResult.Winner.PLAYER_TWO:
-			headline = "CPU Wins!" if solo() else "Player 2 wins!"
+			headline = "Computer Wins!" if solo() else "Player 2 wins!"
 	var subtitle := AppState.selected_game.display_name
 	if solo():
 		subtitle += " · " + AiDifficulty.display_name(session.difficulty)
+	if session.family != null:
+		subtitle += " · Family Mode"
 	add_heading(headline, subtitle)
+	if session.family != null:
+		var help := BattleUI.label("★ Player %d · %s\n%s" % [
+			session.family.assisted_player, session.family.title(), session.family.badge(session.game_id),
+		], 25, BattleUI.MUTED)
+		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(help)
 
 	if result is TicTacToeResult:
 		var board := TicTacToeBoard.new()
@@ -40,7 +48,7 @@ func _ready() -> void:
 	body.add_child(again)
 	if result is TicTacToeResult:
 		var reset := BattleUI.button(
-			"Reset Match", SceneRouter.start_game.bind(session.mode, session.difficulty), &"QuietButton"
+			"Reset Match", SceneRouter.start_game.bind(session.mode, session.difficulty, session.family), &"QuietButton"
 		)
 		reset.name = &"ResetMatch"
 		body.add_child(reset)
@@ -50,6 +58,12 @@ func _ready() -> void:
 		)
 		mode.name = &"ChangeMode"
 		body.add_child(mode)
+	if session.family != null:
+		var setup := BattleUI.button(
+			"Change Assistance", SceneRouter.show_modes.bind(session.game_id, session.family), &"QuietButton"
+		)
+		setup.name = &"ChangeAssistance"
+		body.add_child(setup)
 	add_menu_button().name = &"MainMenu"
 
 

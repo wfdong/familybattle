@@ -23,6 +23,8 @@ var _last_tick_usec := 0
 
 func _ready() -> void:
 	super._ready()
+	if session != null and session.family != null:
+		rules = TapBattleRules.new(session.family)
 	if solo():
 		cpu = TapBattleAI.new(session.difficulty)
 	var padding := BattleUI.inset(content, 20, 20)
@@ -61,7 +63,7 @@ func _make_zone(player: int, fill: Color) -> PanelContainer:
 	labels.minimum_size_changed.connect(func() -> void:
 		label_frame.custom_minimum_size = labels.get_combined_minimum_size()
 	)
-	var badge := BattleUI.label(cpu_caption() if player == 2 and solo() else player_name(player).to_upper(), 27)
+	var badge := BattleUI.label(player_caption(player), 27)
 	var score := BattleUI.label("0", 118)
 	var hint := BattleUI.label("Get ready", 30)
 	labels.add_child(badge)

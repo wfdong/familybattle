@@ -13,8 +13,17 @@ func player_name(player: int) -> String:
 	return session.player_name(player) if session != null else "Player %d" % player
 
 
-func cpu_caption() -> String:
-	return "CPU · %s" % AiDifficulty.display_name(session.difficulty)
+func computer_caption() -> String:
+	return "Computer · %s" % AiDifficulty.display_name(session.difficulty)
+
+
+func player_caption(player: int) -> String:
+	if solo() and player == GameSession.Player.TWO:
+		return computer_caption()
+	var caption := player_name(player).to_upper()
+	if session != null and session.family != null and session.family.applies_to(player):
+		caption += " · ★ " + session.family.badge(session.game_id)
+	return caption
 
 
 func _ready() -> void:

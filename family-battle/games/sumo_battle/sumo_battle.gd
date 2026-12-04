@@ -31,6 +31,8 @@ var _contact_cooldown := 0
 
 func _ready() -> void:
 	super._ready()
+	if session != null and session.family != null:
+		physics = SumoPhysics.new(session.family)
 	if solo():
 		cpu = SumoAI.new(session.difficulty)
 	var padding := BattleUI.inset(content, 18, 12)
@@ -211,8 +213,8 @@ func _redraw() -> void:
 
 
 func _update_controls() -> void:
-	_one_score.text = "%s    %d" % [player_name(1).to_upper(), rules.one_score]
-	_two_score.text = "%s    %d" % [cpu_caption() if solo() else "PLAYER 2", rules.two_score]
+	_one_score.text = "%s    %d" % [player_caption(1), rules.one_score]
+	_two_score.text = "%s    %d" % [player_caption(2), rules.two_score]
 	if _cpu_status != null:
 		_cpu_status.text = CPU_CAPTIONS[cpu.tactic] if rules.state == State.PLAYING else ""
 	_timer.text = "%d s" % ceili(float(C.ROUND_TICKS - rules.active_ticks) / C.HZ)

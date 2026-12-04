@@ -44,6 +44,25 @@ func choose(board: PackedInt32Array) -> int:
 	return _pick(legal)
 
 
+func suggest(board: PackedInt32Array, player: GameSession.Player, level: int) -> int:
+	var legal := _legal_cells(board)
+	if legal.is_empty() or _winner(board) != P.NONE:
+		return NO_CELL
+	var win := _immediate_win(board, legal, player)
+	if win != NO_CELL or level == FamilyModeConfig.Level.LITTLE:
+		return win
+	var other := P.TWO if player == P.ONE else P.ONE
+	if level == FamilyModeConfig.Level.MORE:
+		return _immediate_win(board, legal, other)
+	var work := board.duplicate()
+	if player == P.ONE:
+		for cell in work.size():
+			if work[cell] != P.NONE:
+				work[cell] = P.ONE if work[cell] == P.TWO else P.TWO
+	var optimal := optimal_moves(work)
+	return optimal[0] if not optimal.is_empty() else NO_CELL
+
+
 func optimal_moves(board: PackedInt32Array) -> PackedInt32Array:
 	var options := PackedInt32Array()
 	if _winner(board) != P.NONE:

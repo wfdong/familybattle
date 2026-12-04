@@ -15,7 +15,7 @@ static func run(tree: SceneTree, check: Callable) -> void:
 	var playable_ids: Array[StringName] = []
 	for game in playable:
 		if ResourceLoader.exists(game.scene_path) and game.supported_modes == [
-			GameMode.Kind.LOCAL_TWO_PLAYER, GameMode.Kind.SINGLE_PLAYER,
+			GameMode.Kind.LOCAL_TWO_PLAYER, GameMode.Kind.SINGLE_PLAYER, GameMode.Kind.FAMILY,
 		]:
 			playable_ids.append(game.id)
 	check.call("Registry contains six distinct games and exactly six playable local games",

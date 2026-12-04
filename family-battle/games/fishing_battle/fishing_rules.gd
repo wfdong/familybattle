@@ -12,13 +12,22 @@ var countdown := C.START_USEC
 var one := FishingPlayer.new()
 var two := FishingPlayer.new()
 var _paused_state := State.READY
+var _family: FamilyModeConfig
+
+
+func _init(family: FamilyModeConfig = null) -> void:
+	_family = family
+
+
+func _window_percent(player: GameSession.Player) -> int:
+	return FamilyModeConfig.FISH_WINDOW[_family.level] if _family != null and _family.applies_to(player) else 100
 
 
 func start(match_seed: int) -> bool:
 	if state != State.READY:
 		return false
-	one = FishingPlayer.new(match_seed)
-	two = FishingPlayer.new(match_seed)
+	one = FishingPlayer.new(match_seed, _window_percent(Player.ONE))
+	two = FishingPlayer.new(match_seed, _window_percent(Player.TWO))
 	state = State.COUNTDOWN
 	return true
 

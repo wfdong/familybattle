@@ -123,7 +123,7 @@ static func _reaction(tree: SceneTree, check: Callable) -> void:
 		game._process(0.0)
 	await _layout(tree)
 	check.call("Reaction solo resolves exactly three CPU points and uses the CPU result label",
-		AppState.result != null and AppState.result.player_two_score == 3 and _label(tree, "CPU Wins!"))
+		AppState.result != null and AppState.result.player_two_score == 3 and _label(tree, "Computer Wins!"))
 	var result := tree.current_scene
 	var change := result.find_child("ChangeMode", true, false) as Button
 	if change != null:
@@ -446,7 +446,7 @@ static func _fish(tree: SceneTree, check: Callable) -> void:
 	game._sync()
 	await _layout(tree)
 	check.call("Fishing solo reports the interrupted CPU attempt once and no points at cutoff",
-		AppState.result != null and AppState.result.player_two_score == 0 and "CPU · 0 caught · 1 missed" in AppState.result.detail)
+		AppState.result != null and AppState.result.player_two_score == 0 and "Computer · 0 caught · 1 missed" in AppState.result.detail)
 	if await _replay(tree, &"fishing_battle", L.NORMAL, check):
 		var fresh := tree.current_scene as FishingBattle
 		check.call("Fishing solo replay starts a clean opportunity stream and unscheduled CPU",
@@ -480,7 +480,7 @@ static func _open(tree: SceneTree, id: StringName, level: int, check: Callable) 
 	await _layout(tree)
 	check.call("%s propagates solo mode, difficulty and CPU label without a Timer node" % id,
 		AppState.session != null and AppState.session.is_solo() and AppState.session.difficulty == level
-		and _label(tree, "CPU · " + AiDifficulty.display_name(level), true)
+		and _label(tree, "Computer · " + AiDifficulty.display_name(level), true)
 		and tree.current_scene.find_children("*", "Timer", true, false).is_empty())
 	return tree.current_scene
 

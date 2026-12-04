@@ -44,11 +44,11 @@ const ONE_START := Vector2(CENTER.x, SIZE.y - 138.0)
 const TWO_START := Vector2(CENTER.x, 138.0)
 
 
-static func clamp_paddle(player: GameSession.Player, point: Vector2) -> Vector2:
+static func clamp_paddle(player: GameSession.Player, point: Vector2, radius: float = PADDLE_RADIUS) -> Vector2:
 	var top := CENTER.y if player == GameSession.Player.ONE else 0.0
 	return Vector2(
-		clampf(point.x, PADDLE_RADIUS, SIZE.x - PADDLE_RADIUS),
-		clampf(point.y, top + PADDLE_RADIUS, top + CENTER.y - PADDLE_RADIUS)
+		clampf(point.x, radius, SIZE.x - radius),
+		clampf(point.y, top + radius, top + CENTER.y - radius)
 	)
 
 

@@ -22,6 +22,8 @@ func _draw() -> void:
 	draw_set_transform((size - Vector2.ONE * MARK_SIZE * scale_factor) * 0.5,
 		0.0, Vector2.ONE * scale_factor)
 	match symbol:
+		&"computer":
+			_draw_computer()
 		&"tap_battle":
 			_draw_tap()
 		&"air_hockey":
@@ -94,3 +96,11 @@ func _draw_fish() -> void:
 
 func _line(from: Vector2, to: Vector2) -> void:
 	draw_line(from, to, BattleUI.NAVY, 4.0, true)
+
+func _draw_computer() -> void:
+	draw_line(Vector2(50, 29), Vector2(50, 17), BattleUI.NAVY, 5.0, true)
+	draw_circle(Vector2(50, 15), 6, BattleUI.CORAL, true, -1, true)
+	draw_style_box(BattleUI.box(BattleUI.SKY_LIGHT, 15, BattleUI.NAVY, 4), Rect2(15, 28, 70, 52))
+	for eye in [36, 64]:
+		draw_circle(Vector2(eye, 48), 5, BattleUI.NAVY, true, -1, true)
+	draw_arc(Vector2(50, 57), 11, 0.18, PI - 0.18, 20, BattleUI.NAVY, 4.0, true)

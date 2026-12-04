@@ -9,9 +9,14 @@ const KEY_DIRECTIONS := {
 }
 
 var router := TouchRouter.new()
+var _geometry: HockeyGeometry
 var _offsets: Dictionary[GameSession.Player, Vector2] = {}
 var _targets: Dictionary[GameSession.Player, Vector2] = {}
 var _keys: Dictionary[Key, GameSession.Player] = {}
+
+
+func _init(rink: HockeyGeometry = null) -> void:
+	_geometry = rink if rink != null else HockeyGeometry.new()
 
 
 # Positional events must be transformed from the viewport to rink units.
@@ -77,9 +82,9 @@ func _drop_drag(player: GameSession.Player) -> void:
 
 func _can_acquire(point: Vector2, one: Vector2, two: Vector2) -> bool:
 	if C.ONE_REGION.has_point(point):
-		return not controlled(Player.ONE) and point.distance_squared_to(one) <= C.GRAB_RADIUS ** 2
+		return not controlled(Player.ONE) and point.distance_squared_to(one) <= _geometry.grab_radius(Player.ONE) ** 2
 	if C.TWO_REGION.has_point(point):
-		return not controlled(Player.TWO) and point.distance_squared_to(two) <= C.GRAB_RADIUS ** 2
+		return not controlled(Player.TWO) and point.distance_squared_to(two) <= _geometry.grab_radius(Player.TWO) ** 2
 	return false
 
 

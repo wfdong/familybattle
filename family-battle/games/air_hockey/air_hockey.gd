@@ -10,7 +10,7 @@ const MAX_FRAME_TIME := 0.1
 
 var rules := AirHockeyRules.new()
 var physics := AirHockeyPhysics.new()
-var controls := HockeyInput.new()
+var controls := HockeyInput.new(physics.geometry)
 var cpu: AirHockeyAI
 
 var _arena: HockeyArena
@@ -37,6 +37,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super._ready()
+	if session != null and session.family != null:
+		physics = AirHockeyPhysics.new(HockeyGeometry.new(session.family))
+		controls = HockeyInput.new(physics.geometry)
 	_app_suspended = AppState.application_suspended
 	_app_focused = AppState.application_focused
 	if solo():
@@ -69,7 +72,8 @@ func _score_banner(player: GameSession.Player) -> PanelContainer:
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.custom_minimum_size.y = 72
 	banner.add_theme_stylebox_override("panel", BattleUI.box(BattleUI.SKY_LIGHT if top else BattleUI.CORAL_LIGHT, 23))
-	var score := BattleUI.label("", 40)
+	var assisted := session != null and session.family != null and session.family.applies_to(player)
+	var score := BattleUI.label("", 30 if assisted else 40)
 	score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	banner.add_child(BattleUI.face_opponent(score) if top and not solo() else score)
 	if top:
@@ -256,8 +260,8 @@ func _show_result(result: GameResult) -> void:
 
 
 func _refresh() -> void:
-	_one_score.text = "%s    %d" % [player_name(1).to_upper(), rules.player_one_score]
-	_two_score.text = "%s    %d" % [cpu_caption() if solo() else "PLAYER 2", rules.player_two_score]
+	_one_score.text = "%s    %d" % [player_caption(1), rules.player_one_score]
+	_two_score.text = "%s    %d" % [player_caption(2), rules.player_two_score]
 	_overlay.visible = rules.state != State.PLAYING
 	_action.visible = rules.state == State.READY or rules.state == State.PAUSED
 	_action.disabled = not _can_interact()

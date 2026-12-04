@@ -13,7 +13,15 @@ var round_left := ROUND_SECONDS
 var player_one_score := 0
 var player_two_score := 0
 
+var player_one_taps := 0
+var player_two_taps := 0
+
+var _family: FamilyModeConfig
 var _paused_state := State.READY
+
+
+func _init(family: FamilyModeConfig = null) -> void:
+	_family = family
 
 
 func start() -> bool:
@@ -45,12 +53,21 @@ func score(player: GameSession.Player) -> bool:
 		return false
 	match player:
 		GameSession.Player.ONE:
-			player_one_score += 1
+			player_one_taps += 1
+			player_one_score = _points(player, player_one_taps)
 		GameSession.Player.TWO:
-			player_two_score += 1
+			player_two_taps += 1
+			player_two_score = _points(player, player_two_taps)
 		_:
 			return false
 	return true
+
+
+@warning_ignore("integer_division")
+func _points(player: GameSession.Player, taps: int) -> int:
+	if _family == null or not _family.applies_to(player):
+		return taps
+	return (taps * FamilyModeConfig.TAP[_family.level] + 50) / 100
 
 
 func pause() -> bool:
@@ -72,4 +89,9 @@ func resume() -> bool:
 func result() -> GameResult:
 	if state != State.FINISHED:
 		return null
-	return GameResult.new(player_one_score, player_two_score)
+	var final := GameResult.new(player_one_score, player_two_score)
+	if _family != null:
+		final.detail = "Player 1 · %d taps → %d points\nPlayer 2 · %d taps → %d points" % [
+			player_one_taps, player_one_score, player_two_taps, player_two_score,
+		]
+	return final

@@ -4,7 +4,7 @@
 
 Family Battle is BITCRAFT LABS’ lightweight mini-game collection for families, children, friends and adults. Two people can play together on a shared phone or tablet. Prioritize iPhone and iPad and keep the design portable to Android.
 
-V0.5 includes offline single-player and local two-player modes for Tap Battle, Reaction Battle, Tic Tac Toe, Air Hockey, Sumo Battle and Fishing Battle. Implement future games and modes only when requested.
+V0.6 includes offline solo, local two-player, and Family Mode for Tap Battle, Reaction Battle, Tic Tac Toe, Air Hockey, Sumo Battle and Fishing Battle. Implement future games and modes only when requested.
 
 ## Code and architecture
 
@@ -20,6 +20,7 @@ V0.5 includes offline single-player and local two-player modes for Tap Battle, R
 - Use independent touch indices for split-screen games. Bind each contact to its initial region until release or cancellation. For turn-based boards, require a fresh deliberate gesture for each move. Suppress duplicate emulated mouse events in both input models.
 - Clear touches on cancellation, gameplay pause, focus loss and scene exit. Require explicit action after interruption. Restart an interrupted Reaction Battle round and preserve the board and turn in Tic Tac Toe.
 - Route CPU decisions through the same rule actions, paddle targets or joystick vectors as human play. Keep CPU randomness independent of gameplay randomness and advance CPU schedules only during live gameplay.
+- Use Computer in user-facing text and accessibility descriptions. Family Mode assistance is chosen explicitly and fixed for the match. Apply it through existing rules or physics and disclose its effect in setup and results.
 - Keep desktop mouse and key simulations distinct from real touchscreen tests. Use physical iPhone and iPad hardware before claiming device multitouch, safe-area or haptics verification.
 
 ## Testing and versioning

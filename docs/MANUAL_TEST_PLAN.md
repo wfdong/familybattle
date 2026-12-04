@@ -201,6 +201,47 @@ Export version 0.5.0 from Godot 4.7.2 using matching iOS templates. Confirm both
 
 Record playability and difficulty impressions from both devices. The release record above captures the aggregate device report and the individually unconfirmed item.
 
+## V0.6 release acceptance record
+
+| Check | Status |
+| --- | --- |
+| Physical iPhone and iPad acceptance | **PASS**. The user reported that all manual acceptance checks passed. |
+| Fishing Battle solo computer cutoff | **PASS**, individually confirmed by the user on physical iPhone and iPad. The Computer stopped casting, reeling and scoring at the 45-second cutoff. This closes the V0.5 carry-forward. |
+| Automated checkpoint | 785 passed, 0 failed. Godot 4.7.2 headless import and 120-frame startup passed. |
+| Release readiness | **PASS** |
+
+The checklist is marked from the user's acceptance report. The report supplied no device models, OS versions or device logs.
+
 ## V0.6 physical regression checklist
 
-- [ ] **Fishing Battle solo CPU cutoff**. On a physical iPhone and iPad, start Single Player and play until the 45-second active timer expires. Repeat as needed to observe the CPU waiting for or reacting to a bite near zero. Verify that the CPU performs no new cast or reel action once time expires and that its score and catch statistics stay fixed while Results is open. Record the device model, OS, build, difficulty and individual result. Carry-forward status from V0.5 is **individually unconfirmed**.
+Install the 0.6.0 Debug build exported with Godot 4.7.2 and matching iOS templates. Verify both Xcode version fields. Run these items on a physical iPhone and iPad in portrait. Record the model, OS, build, difficulty or assistance level, and each result. [iOS build guide](IOS_BUILD_GUIDE.md#v06-export)
+
+- [x] Open all six games in Airplane Mode. Confirm 1 Player, 2 Players, and Family Mode are available, Computer is readable upright, and the actual safe area leaves all controls accessible. On Family setup, verify the selected player and assistance level are marked and VoiceOver announces both controls clearly.
+- [x] On first Family setup, confirm More Help is selected and Start needs an explicit Player 1 or Player 2 choice. Select each help level and compare the preview to the gameplay star and Results. Replay twice, change assistance from Results, then open 1 Player and 2 Players to check that help cleared.
+- [x] Tap Battle. Make two clean taps at Little Help and confirm three displayed points. Hold and drag both contacts, then let the timer finish. Verify raw counts, rounded scores, and draws for tied totals. Repeat with the top player assisted.
+- [x] Reaction Battle. Try a later assisted raw response that wins after adjustment, an effective tie, an early press, and an app switch during resolution. Compare raw and effective times. Confirm one result per round and Restart Round after interruption.
+- [x] Tic Tac Toe. Test winning and blocking hints and Super Help on both sides. Verify the hint never places a piece, disappears on the other turn, and follows the alternating starter on replay. Background during a hint and confirm the board and input recover on Resume.
+- [x] Air Hockey. Test the larger paddle and smaller defended opening with both players receiving Super Help. Drag to the centre line, skim each post and score cleanly through both pockets. Background during a fast shot and confirm the original resume countdown and stable score.
+- [x] Sumo Battle. With each player assisted in turn, compare starting movement and ordinary pushes. Check near-rim contact during shrinking and pause during a collision. Confirm a frozen timer and no score while paused.
+- [x] Fishing Battle. At each assistance level, try a reel after the ordinary bite window, switch apps during a bite, and verify that Stats count a miss once and keep scores at cutoff.
+- [x] **Fishing Battle solo computer cutoff**. On a physical iPhone and iPad, start 1 Player and play until the 45-second active timer expires. Repeat as needed to observe the computer waiting for or reacting to a bite near zero. Verify that it makes no new cast or reel once time expires and that its score and catch statistics stay fixed while Results is open. Record the device model, OS, build, difficulty and individual result. The user reported this carry-forward item passed in V0.6.
+
+## V0.6 automated and desktop validation
+
+The independent review and the release checkpoint each passed 785 checks with zero failures on Godot 4.7.2. It preserved all 753 V0.6 implementation checks, including the 580 V0.5 baseline checks, and added 32 checks. Headless import and 120-frame startup passed. The original 1,456 Air Hockey and 1,560 Sumo physics scenarios passed with zero validation failures.
+
+| Family production-solver suite | Scenarios | Results |
+| --- | ---: | --- |
+| Air Hockey | 1,200, each with a reflected counterpart | 204 wall impacts, 204 paddle contacts, 198 post contacts, 990 valid goals, 198 neutral recoveries and 198 invalid-goal probes rejected. Zero escape, pose, speed, unpowered energy growth, scoring, symmetry or unresolved failures. |
+| Sumo Battle | 1,200, each with a reflected counterpart | 654 contact steps, 198 double exits, 198 single exits, 198 pause probes and 396 round resets. Zero non-finite states, overspeed, overlap, tunnelling, energy gains during unpowered contact, invalid scoring or symmetry failures. |
+| Air Hockey independent two-paddle pursuit | 3,600 | 350 legal goals and 3,250 neutral recoveries. Zero invalid starting fixtures, poses, speed violations, invalid goals or duplicate scores. Both scripted paddles deliberately pursued the same puck to force contact and recovery in a targeted extreme-condition benchmark. |
+
+Each suite exercises all three help levels and both assisted players. Hockey measures mirrored position and velocity to 0.085 units and 0.12 units/s. Sumo uses 0.035 units and 0.025 units/s. These are deterministic production-solver scenarios. The two-paddle pursuit tallies characterize scripted stress conditions. No real-player recovery rate was measured. Keep the benchmark for future gameplay experience review. Event counts include events within a scenario and are not counted as separate scenarios. Scene integration independently exercises actual input dispatch, pause and inactive Resume, match results, navigation, replay, and all setup selections.
+
+Effectiveness checks compare actual rule outcomes and solver geometry. They cover raw taps versus effective points, the 280 ms versus 520 ms Reaction case with 300 ms assistance, legal voluntary hints, per-paddle acquisition and per-end goal clearance, unequal-mass impulse and acceleration, and valid catches after the normal Fishing bite window expires. These fixtures verify the effect of assistance. They do not estimate human win rates or enjoyment.
+
+The review also confirmed that a straight shot through the ordinary goal is deflected by the smaller defended opening for each assistance level and player. An independent bitboard oracle verified 4,520 Super Help decisions per starting order, with zero illegal or suboptimal hints. Reaction tests now cover an opponent pressing at the exact green timestamp, the last eligible raw tie for each allowance and side, and an unanswered round at the five-second deadline.
+
+The existing solo AI benchmark outputs matched the V0.5 baseline. Hard Tic Tac Toe again had zero losses in both exhaustive traversals, visiting 17,434 positions with the human starting and 26,886 with the computer starting. The independent bitboard oracle found zero illegal or suboptimal choices in 2,097 and 2,423 computer turns. The solo Fishing scene accepted computer casts and reels scheduled one microsecond before 45 seconds. At 45 seconds and one microsecond after, it evaluated neither action. Later requests left attempts, catches, and scores unchanged. The user confirmed the corresponding physical-device check at the V0.6 release checkpoint.
+
+Native macOS validation opened all six games in all three modes, verified Computer wording and opposing local player labels, selected each assistance level, and exercised Family Mode, Results, Replay and Change Assistance. Screenshots use production scenes with controlled time and simulated safe areas. [V0.6 application screenshots](screenshots/v0.6/)

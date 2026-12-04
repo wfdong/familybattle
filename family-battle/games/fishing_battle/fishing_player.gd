@@ -17,10 +17,17 @@ var attempts := 0
 var fish := -1
 var deadline := 0
 var _rng := RandomNumberGenerator.new()
+var _window_percent: int
 
 
-func _init(match_seed: int = 0) -> void:
+func _init(match_seed: int = 0, window_percent: int = 100) -> void:
 	_rng.seed = match_seed
+	_window_percent = window_percent
+
+
+@warning_ignore("integer_division")
+func _window_usec() -> int:
+	return int(C.WINDOWS[fish]) * _window_percent / 100
 
 
 func act(now: int) -> bool:
@@ -52,7 +59,7 @@ func advance(now: int) -> void:
 	# Consume deadlines at their original times even if the scene skips a frame.
 	if state == State.WAITING:
 		state = State.BITE
-		deadline += C.WINDOWS[fish]
+		deadline += _window_usec()
 	if state == State.BITE and now >= deadline:
 		_feedback(Outcome.ESCAPED, deadline)
 	if state == State.FEEDBACK and now >= deadline:

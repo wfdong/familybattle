@@ -9,6 +9,7 @@ const LINE_DURATION := 0.28
 var _board := PackedInt32Array()
 var _line := PackedInt32Array()
 var _line_progress := 1.0
+var _hint := -1
 var _cell_style := BattleUI.box(BattleUI.PAPER, 22)
 var _winning_style := BattleUI.box(HIGHLIGHT, 22)
 
@@ -24,10 +25,16 @@ func _ready() -> void:
 
 
 func show_position(board: PackedInt32Array, line := PackedInt32Array()) -> void:
+	_hint = -1
 	_board = board.duplicate()
 	_line = line.duplicate()
 	_line_progress = 0.0 if _line.size() == 3 else 1.0
 	set_process(_line_progress < 1.0)
+	queue_redraw()
+
+
+func show_hint(cell: int) -> void:
+	_hint = cell if cell >= 0 and cell < _board.size() and _board[cell] == GameSession.Player.NONE else -1
 	queue_redraw()
 
 
@@ -65,8 +72,15 @@ func _draw() -> void:
 		return
 	draw_style_box(BattleUI.box(BattleUI.NAVY, 30), area)
 	for index in TicTacToeRules.CELL_COUNT:
-		var style := _winning_style if index in _line else _cell_style
+		var style := _winning_style if index in _line or index == _hint else _cell_style
 		draw_style_box(style, cell_rect(index))
+	if _hint >= 0:
+		var cell := cell_rect(_hint)
+		var star := PackedVector2Array()
+		for point in 10:
+			var radius := cell.size.x * (0.18 if point % 2 == 0 else 0.08)
+			star.append(cell.get_center() + Vector2.from_angle(-PI * 0.5 + point * TAU / 10) * radius)
+		draw_colored_polygon(star, BattleUI.NAVY)
 	if _line.size() == 3:
 		var start := cell_rect(_line[0]).get_center()
 		var finish := cell_rect(_line[2]).get_center()

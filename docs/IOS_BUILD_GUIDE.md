@@ -33,6 +33,12 @@ For V0.5 acceptance, export a fresh Xcode project. The local iOS preset can inhe
 
 At the V0.5 checkpoint, Debug and Release in the local export both used `0.5.0` for the marketing and build versions.
 
+## V0.6 export
+
+Export the 0.6.0 project with Godot 4.7.2 and matching iOS templates. The local iOS preset can inherit the version from `project.godot`. Verify the Xcode marketing and build versions and install the Debug build on both physical devices. [V0.6 physical regression checklist](MANUAL_TEST_PLAN.md#v06-physical-regression-checklist)
+
+At the V0.6 checkpoint, the local export used `0.6.0` for the marketing and build versions in both Debug and Release.
+
 ## Export and run
 
 1. Open `family-battle/project.godot` on macOS. In Godot's export-template manager, install the templates matching the installed editor version.
@@ -58,4 +64,6 @@ For V0.3, the user confirmed physical iPhone and iPad validation and all 42 manu
 
 For V0.4, the user reported passing all 55 items on the user-facing manual checklist across physical iPhone and iPad testing. [V0.4 acceptance record](MANUAL_TEST_PLAN.md#v04-acceptance-record)
 
-For V0.5, the user reported successful overall physical iPhone and iPad validation. The Fishing Battle CPU cutoff remains individually unconfirmed on those devices. [V0.5 acceptance record](MANUAL_TEST_PLAN.md#v05-release-acceptance-record)
+For V0.5, the user reported successful overall physical iPhone and iPad validation. The individual Fishing Battle computer cutoff check was still open at that checkpoint. [V0.5 acceptance record](MANUAL_TEST_PLAN.md#v05-release-acceptance-record)
+
+For V0.6, the user reported that all manual acceptance checks passed on physical iPhone and iPad, including the Fishing Battle computer cutoff. [V0.6 acceptance record](MANUAL_TEST_PLAN.md#v06-release-acceptance-record)

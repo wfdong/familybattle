@@ -11,6 +11,24 @@ var one_velocity := Vector2.ZERO
 var two_velocity := Vector2.ZERO
 var collided := false
 
+var _masses := Vector2.ONE
+var _accelerations := Vector2(C.ACCELERATION, C.ACCELERATION)
+
+
+func _init(family: FamilyModeConfig = null) -> void:
+	if family != null:
+		var slot := family.assisted_player - 1
+		_masses[slot] = FamilyModeConfig.SUMO_MASS[family.level] / 100.0
+		_accelerations[slot] *= FamilyModeConfig.SUMO_ACCEL[family.level] / 100.0
+
+
+func mass(player: GameSession.Player) -> float:
+	return _masses[0 if player == GameSession.Player.ONE else 1]
+
+
+func acceleration(player: GameSession.Player) -> float:
+	return _accelerations[0 if player == GameSession.Player.ONE else 1]
+
 
 func reset() -> void:
 	one = Vector2(0, C.SPAWN_DISTANCE)
@@ -22,8 +40,8 @@ func reset() -> void:
 
 func step(one_input: Vector2, two_input: Vector2) -> void:
 	collided = false
-	one_velocity = _drive(one_velocity, one_input)
-	two_velocity = _drive(two_velocity, two_input)
+	one_velocity = _drive(one_velocity, one_input, _accelerations.x)
+	two_velocity = _drive(two_velocity, two_input, _accelerations.y)
 	var offset := two - one
 	var relative := two_velocity - one_velocity
 	var normal := offset.normalized()
@@ -31,10 +49,11 @@ func step(one_input: Vector2, two_input: Vector2) -> void:
 		normal = -relative.normalized() if not relative.is_zero_approx() else Vector2.UP
 	var distance := offset.length()
 	if distance < DIAMETER:
-		# Equal corrections preserve the pair's midpoint.
-		var correction := normal * (DIAMETER - distance) * 0.5
-		one -= correction
-		two += correction
+		# Divide correction inversely by mass to preserve the centre of mass.
+		var correction := normal * (DIAMETER - distance)
+		var total := _masses.x + _masses.y
+		one -= correction * (_masses.y / total)
+		two += correction * (_masses.x / total)
 		offset = two - one
 
 	var slice := C.STEP
@@ -54,9 +73,9 @@ func step(one_input: Vector2, two_input: Vector2) -> void:
 	two += two_velocity * slice
 
 
-func _drive(velocity: Vector2, input: Vector2) -> Vector2:
+func _drive(velocity: Vector2, input: Vector2, acceleration_rate: float) -> Vector2:
 	var drive := input.limit_length() if input.is_finite() else Vector2.ZERO
-	var rate := C.BRAKE if drive.is_zero_approx() else C.ACCELERATION
+	var rate := C.BRAKE if drive.is_zero_approx() else acceleration_rate
 	return velocity.limit_length(C.MAX_SPEED).move_toward(drive * C.MAX_SPEED, rate * C.STEP)
 
 
@@ -65,12 +84,13 @@ func _resolve_contact(normal: Vector2, one_input: Vector2, two_input: Vector2) -
 	if closing <= 0.0:
 		return
 	collided = true
-	var impulse := closing * (1.0 + C.RESTITUTION) * 0.5
-	one_velocity = (one_velocity - impulse * normal).limit_length(C.MAX_SPEED)
-	two_velocity = (two_velocity + impulse * normal).limit_length(C.MAX_SPEED)
+	var inverse_one := 1.0 / _masses.x
+	var inverse_two := 1.0 / _masses.y
+	var impulse := closing * (1.0 + C.RESTITUTION) / (inverse_one + inverse_two)
+	one_velocity = (one_velocity - impulse * inverse_one * normal).limit_length(C.MAX_SPEED)
+	two_velocity = (two_velocity + impulse * inverse_two * normal).limit_length(C.MAX_SPEED)
 
-	# A sustained push transfers motion through equal-mass contact. Tiny head-on
-	# rebounds are suppressed so the fighters don't visibly chatter in place.
+	# Suppress tiny head-on rebounds to prevent chatter during sustained pushes.
 	var pushing := (one_input - two_input).dot(normal) > 0.0
 	var separation := (two_velocity - one_velocity).dot(normal)
 	if separation < 0.0 or (pushing and separation < 8.0):
@@ -80,6 +100,7 @@ func _resolve_contact(normal: Vector2, one_input: Vector2, two_input: Vector2) -
 		var two_tangent := two_velocity - two_normal * normal
 		var cap := sqrt(maxf(0.0, C.MAX_SPEED ** 2 - maxf(
 			one_tangent.length_squared(), two_tangent.length_squared())))
-		var pair_speed := clampf((one_normal + two_normal) * 0.5, -cap, cap)
+		var momentum := one_normal * _masses.x + two_normal * _masses.y
+		var pair_speed := clampf(momentum / (_masses.x + _masses.y), -cap, cap)
 		one_velocity = one_tangent + normal * pair_speed
 		two_velocity = two_tangent + normal * pair_speed

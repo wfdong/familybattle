@@ -138,3 +138,30 @@ Air Hockey emits a full-radius legal paddle target through the existing solver. 
 Fishing receives only the visible player state and public active match time. It schedules an early reel independently of any bite deadline, between 240 and 700 ms after observing WAIT. A normal reel is scheduled after observing BITE. The scene also reports the visible state immediately after a successful CPU action, so a long frame that skips a whole attempt cannot leave the controller waiting on an action it already used. Only starting a match draws a gameplay seed. The unchanged rules determine the opportunity, actual window, expiry and points. Tap, Reaction, Tic Tac Toe and Fishing submit the same validated scoring or action calls used by humans. CPU RNG draws never advance cue, opportunity or serve RNG streams.
 
 The deterministic simulations run the controllers alongside the production rules or physics solvers. Results and methodology are recorded in the manual test plan. They measure benchmark performance on desktop. Difficulty feel and device responsiveness require play on hardware. [V0.5 validation](MANUAL_TEST_PLAN.md#v05-automated-and-desktop-validation)
+
+## V0.6 Family Mode
+
+The game registry advertises Family Mode alongside 1 Player and 2 Players. Setup selects either player and one of three assistance levels. More Help is the initial selection. A checkmark shows the selected player and level. Start validates both values and attaches a read-only `FamilyModeConfig` to the session. Replay shares the configuration with a fresh game scene. Tic Tac Toe keeps its series and alternates starters as before. Change Assistance opens setup with the results' configuration prefilled. SceneRouter validates that prefill before changing scenes. The app stores no assisted-player identity or assistance preference across separate sessions.
+
+`SafeScreen.player_caption` renders an upright Computer identity for the solo opponent. Family Mode uses player-facing orientation and marks the assisted player's specific help with a star. Internal controller identifiers still use CPU where appropriate. Setup and Results explain the selected assistance and each game applies it through its existing actions, rules, or solver. Both players own their inputs.
+
+| Game | A Little Help | More Help | Super Help |
+| --- | --- | --- | --- |
+| Tap Battle | 1.25× points | 1.50× | 2.00× |
+| Reaction Battle | 150 ms allowance | 300 ms | 500 ms |
+| Tic Tac Toe | Immediate win hint | Immediate win or block hint | Optimal Minimax move |
+| Air Hockey | 110% paddle radius and acquisition radius, 95% defended goal opening | 120%, 90% | 130%, 80% |
+| Sumo Battle | 110% mass, 105% acceleration | 120%, 110% | 135%, 115% |
+| Fishing Battle | 1.25× reel window | 1.60× | 2.00× |
+
+**Tap Battle.** Scores recompute from the full integer raw tap count and an integer percentage, rounded to the nearest whole point with halves rounded up. Display and results use that same value. Equal visible totals draw. Results show both raw counts and points.
+
+**Reaction Battle.** Family Mode keeps the original callback timestamp and subtracts the selected allowance from a valid raw reaction, flooring at zero. The effective times tie within an inclusive 10 ms. While a response is pending, the latest competitive raw time for the other player is green time plus the first effective time, the draw threshold, and the other player's allowance. The pending window stays open through at least the first observed raw timestamp and is capped one microsecond before the existing five-second deadline. When both responses arrive the next update can resolve immediately. Early presses use the existing false-start rules and interruptions discard pending responses. The standard mode and solo deadline logic retain their original 10 ms raw-time window. Timing describes delivery to the engine rather than a physical display or touch latency measurement.
+
+**Tic Tac Toe.** The move hint is a non-interactive star drawn into a legal empty cell on the assisted player's turn. Little Help finds immediate wins, More Help also finds immediate blocks, and Super Help reuses the existing Minimax search. Ties choose the lowest numbered cell in row-major order. A move or interruption refreshes or removes the hint. Players make each mark through the original board input and rule validation.
+
+**Air Hockey.** One local `HockeyGeometry` belongs to the solver and is shared with input and rendering. It sets each paddle's radius, acquisition radius and legal movement bounds, and each end's posts and goal clearance. Goal assistance changes the opening between the inside post faces at the end the assisted player defends. The drawn pocket and goal checks use that same geometry. The swept solver still requires the whole puck to cross, keeps the speed caps and first-to-five rules, and resets at the original neutral centre and paddle positions. Standard geometry uses the existing dimensions. Family Mode keeps speed, inertia and restitution unchanged.
+
+**Sumo Battle.** Fixed-step drive uses the assisted acceleration multiplier and the existing braking and maximum speed. Contact impulses divide by summed inverse mass, and penetration correction apportions movement inversely by mass about the centre of mass. If velocities need a common contact-normal component after speed limiting or a small sustained push, the mass-weighted component is capped to stay legal for both. Radii, restitution, time, shrink, ring-out criteria, and no-score double exits stay the same.
+
+**Fishing Battle.** Only the bite window is multiplied using integer microseconds. The matching fish type, score, delay, and base window per attempt remain generated by the original paired seeding. The active match cutoff remains exclusive at 45 seconds. Resume still invalidates any interrupted bite and no assistance can award a catch on its own.

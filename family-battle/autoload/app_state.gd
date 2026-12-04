@@ -4,6 +4,7 @@ var registry := GameRegistry.new()
 var selected_game: GameDefinition
 var session: GameSession
 var result: GameResult
+var family_setup: FamilyModeConfig
 var application_suspended := false
 var application_focused := true
 

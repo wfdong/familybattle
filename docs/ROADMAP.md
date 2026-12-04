@@ -28,10 +28,16 @@
 
 - All six games support local CPU opponents with Easy, Normal and Hard choices.
 - V0.5 is accepted for continued development after 580 automated checks passed and the user reported successful overall iPhone and iPad validation. [V0.5 acceptance record](MANUAL_TEST_PLAN.md#v05-release-acceptance-record)
-- V0.6 physical regressions include the individually unconfirmed Fishing Battle CPU cutoff check. [V0.6 physical regression checklist](MANUAL_TEST_PLAN.md#v06-physical-regression-checklist)
+- The Fishing Battle computer cutoff check carried forward from V0.5 and passed physical testing in V0.6. [V0.6 acceptance record](MANUAL_TEST_PLAN.md#v06-release-acceptance-record)
+
+## V0.6 stable checkpoint
+
+- Added optional, transparent help for either player across the six Family Mode games and updated single-player Computer wording.
+- Release readiness **PASS**. The user reported all manual acceptance checks passed on physical iPhone and iPad. The checkpoint passed all 785 automated checks. [V0.6 acceptance record](MANUAL_TEST_PLAN.md#v06-release-acceptance-record)
+- V0.6 is ready to serve as the baseline for V0.7.
 
 ## Future milestones
 
+- Review how Air Hockey feels when both players converge on the puck. Retain the targeted pursuit benchmark as a stress comparison for that review. [Benchmark methodology](MANUAL_TEST_PLAN.md#v06-automated-and-desktop-validation)
 - Add one local two-player mini-game at a time using the shared registry, session, rules and results.
-- Add transparent, configurable handicaps in Family Mode.
 - Add local tournaments once the game lineup and common result format support them.

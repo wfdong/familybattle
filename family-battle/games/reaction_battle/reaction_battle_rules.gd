@@ -22,12 +22,17 @@ var signal_state: State:
 	get:
 		return _reaction_phase if state == State.RESOLVING else state
 
+var _family: FamilyModeConfig
 var _round_started_at := 0
 var _phase_deadline := 0
 var _armed_usec := 0
 var _go_at := 0
 var _reaction_phase := State.READY
 var _presses := PackedInt64Array([NO_PRESS, NO_PRESS])
+
+
+func _init(family: FamilyModeConfig = null) -> void:
+	_family = family
 
 
 func start_round(now: int, armed_usec: int) -> bool:
@@ -58,7 +63,10 @@ func advance(now: int) -> void:
 				_resolve(Outcome.TIMEOUT, Player.NONE)
 		State.RESOLVING:
 			# Allow arrivals exactly on the boundary. A subsequent update settles it.
-			if now > _earliest_press() + DRAW_USEC:
+			if _family != null and _reaction_phase == State.GO:
+				if (_presses[0] != NO_PRESS and _presses[1] != NO_PRESS) or now > _response_deadline():
+					_resolve_presses()
+			elif now > _response_deadline():
 				_resolve_presses()
 
 
@@ -73,7 +81,7 @@ func press(player: GameSession.Player, at: int) -> bool:
 	if phase == State.GO and (at < _go_at or at >= _go_at + TIMEOUT_USEC):
 		return false
 	# A delayed update can leave resolution pending past its input deadline.
-	if state == State.RESOLVING and at > _earliest_press() + DRAW_USEC:
+	if state == State.RESOLVING and at > _response_deadline():
 		return false
 	_presses[player - 1] = at
 	_reaction_phase = phase
@@ -96,9 +104,31 @@ func reaction_usec(player: GameSession.Player) -> int:
 		return NO_PRESS
 	var at := _presses[player - 1]
 	# An earlier callback stamp can move the window before a saved later press.
-	if at == NO_PRESS or at > _earliest_press() + DRAW_USEC:
+	if at == NO_PRESS or (_family == null and at > _earliest_press() + DRAW_USEC):
 		return NO_PRESS
 	return at - _go_at
+
+
+func allowance_usec(player: GameSession.Player) -> int:
+	return FamilyModeConfig.REACTION_MS[_family.level] * 1000 if _family != null and _family.applies_to(player) else 0
+
+
+func effective_usec(player: GameSession.Player) -> int:
+	var raw := reaction_usec(player)
+	return maxi(0, raw - allowance_usec(player)) if raw != NO_PRESS else NO_PRESS
+
+
+func _response_deadline() -> int:
+	var first_at := _earliest_press()
+	if _family == null or _reaction_phase != State.GO:
+		return first_at + DRAW_USEC
+	var first := Player.ONE if _presses[0] == first_at else Player.TWO
+	var other := Player.TWO if first == Player.ONE else Player.ONE
+	# Solve for the other player's latest raw timestamp that can still tie
+	# the first effective reaction, capped by the exclusive green timeout.
+	var effective := maxi(0, first_at - _go_at - allowance_usec(first))
+	var latest := _go_at + effective + DRAW_USEC + allowance_usec(other)
+	return mini(maxi(first_at, latest), _go_at + TIMEOUT_USEC - 1)
 
 
 func result() -> GameResult:
@@ -124,6 +154,14 @@ func _earliest_press() -> int:
 
 func _resolve_presses() -> void:
 	var early := _reaction_phase != State.GO
+	if not early and _family != null and _presses[0] != NO_PRESS and _presses[1] != NO_PRESS:
+		var one := maxi(0, _presses[0] - _go_at - allowance_usec(Player.ONE))
+		var two := maxi(0, _presses[1] - _go_at - allowance_usec(Player.TWO))
+		if absi(one - two) <= DRAW_USEC:
+			_resolve(Outcome.DRAW, Player.NONE)
+		else:
+			_resolve(Outcome.REACTION, Player.ONE if one < two else Player.TWO)
+		return
 	if _presses[0] != NO_PRESS and _presses[1] != NO_PRESS and absi(_presses[0] - _presses[1]) <= DRAW_USEC:
 		_resolve(Outcome.FALSE_START_DRAW if early else Outcome.DRAW, Player.NONE)
 		return

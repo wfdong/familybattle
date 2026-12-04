@@ -1,6 +1,6 @@
 # Family Battle
 
-Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.5.0 includes six games for solo play against a computer or for two people sharing a device.
+Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.6.0 includes six offline games with 1 Player, 2 Players, and Family Mode.
 
 ## Requirements
 
@@ -20,7 +20,9 @@ godot --path .
 
 If Godot is installed as a macOS app and the shell cannot find it, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
 
-Choose a game, then **Local Two-Player** or **Single Player**. In Single Player, choose **Easy**, **Normal**, or **Hard**. The human plays on the bottom or as X and the CPU is shown upright at the top. Play Again keeps the mode and difficulty. The Results screen also offers Change Mode or Difficulty.
+Choose a game, then **1 Player**, **2 Players**, or **Family Mode**. Choose **Easy**, **Normal**, or **Hard** when playing against the computer. You play on the bottom or as X, and the Computer label faces you. Play Again keeps the mode and difficulty. Solo Results also offers **Change Mode or Difficulty**.
+
+In **Family Mode**, choose which player receives assistance, choose **A Little Help**, **More Help**, or **Super Help**, and read the game-specific preview before pressing **Start**. A star marks the assisted player during the match. **Play Again** keeps the selection and **Change Assistance** returns to setup.
 
 | Game | How to play |
 | --- | --- |
@@ -45,7 +47,9 @@ Set `GODOT_BIN` to override engine discovery. The script imports resources, runs
 
 ## Release status
 
-V0.5 is **accepted for continued development**. The user reported that physical iPhone and iPad testing passed overall. All 580 automated checks passed at the checkpoint. The Fishing Battle CPU cutoff passed automated verification and remains individually unconfirmed on physical devices. [V0.5 acceptance record](docs/MANUAL_TEST_PLAN.md#v05-release-acceptance-record) · [Godot macOS screenshots](docs/screenshots/v0.5/)
+V0.6 release readiness is **PASS**. The user reported that all manual acceptance checks passed on physical iPhone and iPad, including the Fishing Battle computer cutoff at 45 seconds. The release checkpoint passed all 785 automated checks. [V0.6 acceptance record](docs/MANUAL_TEST_PLAN.md#v06-release-acceptance-record) · [Godot macOS screenshots](docs/screenshots/v0.6/)
+
+V0.5 was **accepted for continued development** after overall physical iPhone and iPad validation and 580 passing automated checks. The individual Fishing Battle computer cutoff was still open at that checkpoint and was confirmed on physical devices in V0.6. [V0.5 acceptance record](docs/MANUAL_TEST_PLAN.md#v05-release-acceptance-record) · [Godot macOS screenshots](docs/screenshots/v0.5/)
 
 V0.4 release readiness is **PASS**. The user reported that all 55 items on the user-facing manual checklist passed on physical iPhone and iPad. The release checkpoint reran all 461 automated checks and both physics stress suites with zero failures. [V0.4 acceptance record](docs/MANUAL_TEST_PLAN.md#v04-acceptance-record) · [Godot macOS screenshots](docs/screenshots/v0.4/)
 

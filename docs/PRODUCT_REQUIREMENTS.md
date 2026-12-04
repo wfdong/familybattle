@@ -37,6 +37,13 @@ Family Battle gives two people on the same device a short, offline game they can
 - All difficulty levels are available from the start. Easy is the default and the last selection is remembered locally. Play Again keeps mode and difficulty. Tic Tac Toe also keeps series counters and alternates the starter.
 - Solo results identify a human win, CPU win or draw and provide a route to the game's mode choices. CPU decisions stop on interruptions and follow the game's existing resume or restart policy.
 
+## V0.6
+
+- All six games offer 1 Player, 2 Players, and Family Mode. The local opponent is called Computer in single-player UI and accessibility descriptions.
+- Family Mode requires the players to choose who receives assistance and confirm it with Start. Three levels preview the actual game-specific effect and a star identifies the assisted player during play and results.
+- Assistance stays fixed during the match. Both humans keep control of their actions. Replay preserves help, and Change Assistance returns to the setup. A new standard game starts with standard rules.
+- The game remains offline and the selection stores no personal profiles or age information.
+
 ## Future scope
 
-Family Mode handicaps and local tournaments are reserved for future versions.
+Local tournaments are reserved for a future version.

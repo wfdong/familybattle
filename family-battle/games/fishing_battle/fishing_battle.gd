@@ -27,6 +27,8 @@ var _pause: Button
 
 func _ready() -> void:
 	super._ready()
+	if session != null and session.family != null:
+		rules = FishingRules.new(session.family)
 	if solo():
 		cpu = FishingAI.new(session.difficulty)
 	var pad := BattleUI.inset(content, 18, 12)
@@ -228,7 +230,7 @@ func _update_player(number: int, view: Dictionary, fisher: FishingPlayer) -> voi
 	pond.set_process(rules.state == State.PLAYING)
 	pond.queue_redraw()
 	var computer := number == 2 and solo()
-	view.header.text = "%s    %d pts" % [cpu_caption() if computer else player_name(number).to_upper(), fisher.score]
+	view.header.text = "%s    %d pts" % [player_caption(number), fisher.score]
 	var action_text := "CAST"
 	var hint_text := "Tap your pond to cast"
 	match fisher.state:

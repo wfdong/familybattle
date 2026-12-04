@@ -35,8 +35,8 @@ func _draw() -> void:
 	draw_set_transform_matrix(transform)
 	draw_style_box(_enclosure, Rect2(Vector2(-8, -C.GOAL_DEPTH - 6), C.SIZE + Vector2(16, 2 * C.GOAL_DEPTH + 12)))
 	draw_style_box(_surface, Rect2(Vector2.ZERO, C.SIZE))
-	_draw_goal(0.0, -1.0, BattleUI.SKY, BLUE_INK)
-	_draw_goal(C.SIZE.y, 1.0, BattleUI.CORAL, CORAL_INK)
+	_draw_goal(0, 0.0, -1.0, BattleUI.SKY, BLUE_INK)
+	_draw_goal(1, C.SIZE.y, 1.0, BattleUI.CORAL, CORAL_INK)
 	_draw_markings()
 	_draw_rails()
 	_draw_paddle(physics.one, Player.ONE, BattleUI.CORAL, CORAL_INK)
@@ -54,9 +54,9 @@ func _draw_markings() -> void:
 		draw_arc(spot, 76.0, 0, TAU, 48, MARKING, 2.5, true)
 
 
-func _draw_goal(y: float, side: float, fill: Color, ink: Color) -> void:
-	var left := C.GOAL_LEFT + C.POST_RADIUS
-	var right := C.GOAL_RIGHT - C.POST_RADIUS
+func _draw_goal(goal_end: int, y: float, side: float, fill: Color, ink: Color) -> void:
+	var left := physics.geometry.mouth_left(goal_end)
+	var right := physics.geometry.mouth_right(goal_end)
 	var end := y + side * C.GOAL_DEPTH
 	draw_rect(Rect2(Vector2(left, minf(y, end)), Vector2(right - left, C.GOAL_DEPTH)), fill)
 	for x in range(ceili(left + 12), floori(right), 16):
@@ -70,18 +70,20 @@ func _draw_goal(y: float, side: float, fill: Color, ink: Color) -> void:
 func _draw_rails() -> void:
 	draw_line(Vector2.ZERO, Vector2(0, C.SIZE.y), STEEL, 5.0, true)
 	draw_line(Vector2(C.SIZE.x, 0), C.SIZE, STEEL, 5.0, true)
-	for y in [0.0, C.SIZE.y]:
-		draw_line(Vector2(0, y), Vector2(C.GOAL_LEFT, y), STEEL, 5.0, true)
-		draw_line(Vector2(C.GOAL_RIGHT, y), Vector2(C.SIZE.x, y), STEEL, 5.0, true)
-	for post: Vector2 in C.POSTS:
+	for end in 2:
+		var y := 0.0 if end == 0 else C.SIZE.y
+		draw_line(Vector2(0, y), Vector2(physics.geometry.goal_left(end), y), STEEL, 5.0, true)
+		draw_line(Vector2(physics.geometry.goal_right(end), y), Vector2(C.SIZE.x, y), STEEL, 5.0, true)
+	for post: Vector2 in physics.geometry.posts():
 		draw_circle(post, C.POST_RADIUS, BattleUI.NAVY, true, -1.0, true)
 
 
 func _draw_paddle(point: Vector2, player: GameSession.Player, fill: Color, ink: Color) -> void:
+	var radius := physics.geometry.paddle_radius(player)
 	if controls.controlled(player):
-		draw_circle(point, C.PADDLE_RADIUS + 8.0, Color(ink, 0.45), false, 4.0, true)
-	draw_circle(point, C.PADDLE_RADIUS, BattleUI.NAVY, true, -1.0, true)
-	draw_circle(point, C.PADDLE_RADIUS - 4.0, fill, true, -1.0, true)
+		draw_circle(point, radius + 8.0, Color(ink, 0.45), false, 4.0, true)
+	draw_circle(point, radius, BattleUI.NAVY, true, -1.0, true)
+	draw_circle(point, radius - 4.0, fill, true, -1.0, true)
 	draw_circle(point, 30, ink, false, 3.0, true)
 	draw_circle(point, 7, BattleUI.PAPER, true, -1.0, true)
 	if player == Player.TWO:

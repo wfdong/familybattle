@@ -7,6 +7,7 @@ var rules: TicTacToeRules
 var board_input := TicTacToeBoardInput.new()
 var cpu: TicTacToeAI
 var _cpu_elapsed := 0
+var _hint_ai: TicTacToeAI
 
 var _board: TicTacToeBoard
 var _turn: Label
@@ -25,6 +26,8 @@ func _ready() -> void:
 	super._ready()
 	if solo():
 		cpu = TicTacToeAI.new(session.difficulty)
+	if session != null and session.family != null:
+		_hint_ai = TicTacToeAI.new(AiDifficulty.Level.HARD, 0)
 	set_process(cpu != null)
 	rules = TicTacToeRules.new(session.starting_player() if session != null else Player.ONE)
 	_suspended = not can_interact()
@@ -62,7 +65,7 @@ func _player_banner(player: int, fill: Color) -> PanelContainer:
 	banner.custom_minimum_size.y = 66
 	banner.add_theme_stylebox_override("panel", BattleUI.box(fill, 20))
 	var mark := "X" if player == 1 else "O"
-	var label := BattleUI.label("%s  ·  %s" % [cpu_caption() if player == 2 and solo() else player_name(player).to_upper(), mark], 29)
+	var label := BattleUI.label("%s  ·  %s" % [player_caption(player), mark], 29)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	banner.add_child(BattleUI.face_opponent(label) if player == 2 and not solo() else label)
 	return banner
@@ -123,12 +126,14 @@ func _resume_board() -> void:
 
 func _update_controls() -> void:
 	_board.show_position(rules.board)
+	if _hint_ai != null and not _suspended and not rules.finished and session.family.applies_to(rules.turn):
+		_board.show_hint(_hint_ai.suggest(rules.board, rules.turn, session.family.level))
 	_resume.visible = _suspended
 	_resume.disabled = not can_interact()
 	if _suspended:
 		_turn.text = "Paused"
 	elif solo():
-		_turn.text = "CPU is thinking  ·  O" if _cpu_turn() else "Your turn  ·  X"
+		_turn.text = "Computer is thinking  ·  O" if _cpu_turn() else "Your turn  ·  X"
 	else:
 		_turn.text = "Player %d’s turn  ·  %s" % [rules.turn, "X" if rules.turn == Player.ONE else "O"]
 
