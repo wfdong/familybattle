@@ -34,6 +34,9 @@ func _ready() -> void:
 	body.add_child(restore)
 	PurchaseManager.entitlement_updated.connect(_refresh_purchases)
 	_refresh_purchases()
+	var privacy := BattleUI.button("Privacy Policy", SceneRouter.show_privacy_policy, &"QuietButton")
+	privacy.name = &"OpenPrivacyPolicy"
+	body.add_child(privacy)
 	add_menu_button().name = &"SettingsBack"
 
 

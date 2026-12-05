@@ -215,3 +215,7 @@ The configured provider owns commercial signals. Verified ownership is distinct 
 The iOS provider is a GDScript adapter backed by a static GDExtension. The C binding registers a narrow command and event interface. A Swift MainActor service validates StoreKit transactions and runs one update listener plus an unfinished recovery task. The purchase manager polls the in-memory queue independently of scene lifetime. It applies an entitlement before giving Swift the acknowledgement for StoreKit finish. Swift invalidates stale entitlement snapshots and verifies bundle, product, type and environment. Only Debug accepts verified Xcode-local transactions. [Native integration](STOREKIT_INTEGRATION.md)
 
 The V0.9 stable checkpoint records user-confirmed access after a fully offline cold launch on a physical device following an Apple Sandbox purchase. This confirms the reported StoreKit entitlement reuse on that device. Reinstallation, cross-device restore, and Apple Account isolation have separate acceptance scenarios. The Home card order belongs to the Home scene. Tournament pools continue to use registry order, and saved cups retain their existing sequence and format. [V0.9 checkpoint](MANUAL_TEST_PLAN.md#v09-stable-release-checkpoint)
+
+## V1.0 release configuration
+
+V1.0 preserves the V0.9 save schema, StoreKit bridge and access boundaries. The iOS exporter separates the marketing version in Godot from the Xcode build number and omits empty template permission strings for unused protected resources. [Candidate report](RELEASE_CANDIDATE_REPORT.md)

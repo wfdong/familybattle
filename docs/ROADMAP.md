@@ -75,6 +75,11 @@
 - Release readiness **PASS**. The user confirmed a physical-device Apple Sandbox purchase and all 12 offline entitlement checks, including a fully offline cold launch. [Acceptance record](MANUAL_TEST_PLAN.md#v09-stable-release-checkpoint)
 - V0.9 is ready to serve as the baseline for V1.0 App Store release preparation. Device-specific coverage, outstanding Sandbox scenarios, distribution verification, and App Review remain part of that preparation. [Device procedures](APP_STORE_CONNECT_IAP.md)
 
+## V1.0 release candidate
+
+- Preserve V0.9 features, commercial access, and save compatibility while preparing the App Store build.
+- App Store screenshots and draft listing materials are prepared. The final review returned **CONDITIONAL PASS**. Confirm the owning Team and build number, publish the authorized public pages, validate the signed archive, and complete V1.0 device and TestFlight acceptance before distribution. [Final release report](V1_RELEASE_REPORT.md)
+
 ## Future milestones
 
 - Review how Air Hockey feels when both players converge on the puck. Retain the targeted pursuit benchmark as a stress comparison for that review. [Benchmark methodology](MANUAL_TEST_PLAN.md#v06-automated-and-desktop-validation)

@@ -436,3 +436,20 @@ The reported device was physical. Separate iPhone and iPad outcomes, Home VoiceO
 | iOS exports | Fresh unsigned arm64 Debug and Release builds compiled and linked. Verified version 0.9.0, iOS 15.0, iPhone and iPad portrait support, the app icon, and the existing bundle and signing settings. Release excludes development purchase tooling and local StoreKit configuration. |
 
 The brief reports core Sandbox purchase and offline access passing. The remaining device scenarios are carried forward for App Store release preparation with Kids Category and App Review considerations. Offline refund and Apple Account change detection depend on StoreKit's available entitlement information. The XCTest teardown errors also reproduced in the V0.8 control build. Historical performance measurements were made on desktop, and unsigned bundle sizes describe local artifacts. [Performance report](PERFORMANCE_REPORT.md)
+
+## V1.0 candidate acceptance
+
+The V0.9 physical Apple Sandbox purchase and 12 offline entitlement passes remain the prior user-reported baseline. Carry forward the unconfirmed device cases and repeat the core flows with signed V1.0 builds and internal TestFlight. [V1.0 device checklist](V1_RELEASE_CHECKLIST.md#device-and-testflight-acceptance) · [Candidate validation](RELEASE_CANDIDATE_REPORT.md)
+
+## V1.0 privacy and notices
+
+Run these on the signed iPhone and iPad candidate. Physical status remains pending for this audit.
+
+- [ ] With connectivity disabled, open **Settings → Privacy Policy**. At the default and largest available system text sizes, scroll through the local policy. Confirm its title, save and purchase disclosures, deletion guidance and both Back to Settings controls are readable and actionable.
+- [ ] With VoiceOver on, navigate to **Privacy Policy**, open the page and confirm its content and return controls can be reached. Check **Open Source Notices**, scroll, dismiss the dialog and check focus before returning to Settings.
+- [ ] Confirm that viewing the offline policy or notices never requires a purchase, the adult maths question, sign-in or a browser. The purchase and restore flows still use the grown-up check.
+- [ ] When the public pages are authorized and deployed, verify the support and policy URLs over HTTPS without signing in. Confirm the published contact, policy date and privacy navigation.
+
+## V1.0 final acceptance record
+
+The final review passed 1,215 checks apiece in headless and native macOS runs, and the seven-phase recovery fixture passed across six forced exits. The V0.9 physical Sandbox purchase and fully offline cold launch remain prior user-reported evidence. The V1.0 signed iPhone, iPad and TestFlight outcomes are individually unconfirmed. Record each result with the build, device, OS, storefront and environment. [Per-item acceptance table](V1_RELEASE_REPORT.md#user-reported-acceptance)

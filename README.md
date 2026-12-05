@@ -1,6 +1,6 @@
 # Family Battle
 
-Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. It has six mini-games and local tournaments in 1 Player, 2 Players, and Family Mode. The current stable checkpoint is 0.9.0 and includes Free Edition and Full Game on iOS.
+Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. It has six mini-games and local tournaments in 1 Player, 2 Players, and Family Mode. The current candidate is 1.0.0. V0.9.0 is the latest stable checkpoint and introduced Free Edition and Full Game on iOS.
 
 | Content | Free Edition | Full Game |
 | --- | --- | --- |
@@ -59,6 +59,8 @@ From the repository root:
 Set `GODOT_BIN` to override engine discovery. The script imports resources, runs deterministic unit and scene-integration checks, and exits nonzero on a failed check, engine error or missing completion summary. For a standalone startup smoke test, run `godot --headless --path family-battle --quit-after 120`.
 
 ## Release status
+
+V1.0 readiness is **CONDITIONAL PASS**. The local 1.0.0 build 1 archive, App Store campaign, offline privacy policy and metadata draft are ready for review. Both Godot runs passed 1,215 checks. Confirm the authoritative signing Team, build number and public URLs, then complete signed Apple validation and V1.0 physical-device and TestFlight acceptance. [Final release report](docs/V1_RELEASE_REPORT.md) · [Release checklist](docs/V1_RELEASE_CHECKLIST.md)
 
 V0.9 release readiness is **PASS**. The user reported a verified Apple Sandbox purchase on a physical device, a fully offline cold launch with Full Game still available, and all 12 offline entitlement checks passing. The physical device type was not specified. [V0.9 checkpoint](docs/MANUAL_TEST_PLAN.md#v09-stable-release-checkpoint) · [Native integration and export](docs/STOREKIT_INTEGRATION.md) · [App Store Connect setup](docs/APP_STORE_CONNECT_IAP.md)
 

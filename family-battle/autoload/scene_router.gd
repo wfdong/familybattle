@@ -3,6 +3,7 @@ extends Node
 const MENU := "res://scenes/main_menu/main_menu.tscn"
 const MODES := "res://scenes/mode_selection/mode_selection.tscn"
 const SETTINGS := "res://scenes/settings/settings.tscn"
+const PRIVACY := "res://scenes/settings/privacy_policy.tscn"
 const TOURNAMENT := "res://scenes/tournament/tournament.tscn"
 enum CupPage { SETUP, PREVIEW, STANDINGS, FINAL, LOCKED }
 
@@ -56,6 +57,13 @@ func show_modes(game_id: StringName, family_setup: FamilyModeConfig = null) -> E
 
 func show_settings() -> Error:
 	return ERR_UNAVAILABLE if _tournament_match_open() else _change_scene(SETTINGS)
+
+
+func show_privacy_policy() -> Error:
+	var scene := get_tree().current_scene
+	if scene == null or scene.scene_file_path != SETTINGS:
+		return ERR_UNAVAILABLE
+	return _change_scene(PRIVACY)
 
 
 func start_game(

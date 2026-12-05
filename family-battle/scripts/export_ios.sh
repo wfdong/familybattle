@@ -6,6 +6,11 @@ if [[ $# != 2 || ( "$1" != debug && "$1" != release ) || "$2" != *.xcodeproj ]];
     exit 2
 fi
 mode="$1"
+build_number="${IOS_BUILD_NUMBER:-1}"
+if [[ ! "$build_number" =~ ^[1-9][0-9]{0,3}$ ]]; then
+    echo "IOS_BUILD_NUMBER must be a positive integer from 1 to 9999." >&2
+    exit 2
+fi
 output="$(python3 -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$2")"
 project="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 godot="${GODOT_BIN:-$(command -v godot || true)}"
@@ -65,7 +70,7 @@ xcodebuild -create-xcframework -library "$work/device/libFamilyBattleStoreKit.a"
     -library "$work/simulator/libFamilyBattleStoreKit.a" -output "$plugin/FamilyBattleStoreKit.xcframework"
 
 # Apply shipping resource settings to the temporary preset. Preserve the user's local signing options.
-python3 - "$stage/export_presets.cfg" <<'PY'
+python3 - "$stage/export_presets.cfg" "$build_number" <<'PY'
 import re
 import sys
 from pathlib import Path
@@ -80,7 +85,7 @@ for index, block in enumerate(sections):
     values = {
         "exclude_filter": '"tests/*,scripts/*,export_assets/*,native/*,ios/storekit/editor_stub.dylib"',
         "application/short_version": '""',
-        "application/version": '""',
+        "application/version": f'"{sys.argv[2]}"',
         "application/min_ios_version": '"15.0"',
         "application/export_project_only": "true",
         "icons/icon_1024x1024": '"res://export_assets/app_icon_1024.png"',
@@ -89,6 +94,11 @@ for index, block in enumerate(sections):
         "storyboard/custom_image@3x": '"res://export_assets/launch_mascots@3x.png"',
         "storyboard/use_custom_bg_color": "true",
         "storyboard/custom_bg_color": "Color(1, 0.964706, 0.909804, 1)",
+        # Godot 4.7.2 mask values for C617.1 (app-container metadata) and
+        # 35F9.1 (elapsed in-app time). Family Battle has no disk-space feature.
+        "privacy/file_timestamp_access_reasons": "2",
+        "privacy/system_boot_time_access_reasons": "1",
+        "privacy/disk_space_access_reasons": "0",
     }
     for key, value in values.items():
         block, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", f"{key}={value}", block)
@@ -107,3 +117,21 @@ if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$work/import.log"; then
     exit 1
 fi
 "$godot" --headless --path "$stage" "--export-$mode" iOS "$output"
+
+# Godot emits empty permission placeholders. Family Battle has no camera,
+# microphone or photo-library feature. Preserve any explicit local descriptions.
+python3 - "$output" <<'PY'
+import plistlib
+import sys
+from pathlib import Path
+
+project = Path(sys.argv[1])
+info = project.parent / project.stem / f"{project.stem}-Info.plist"
+data = plistlib.loads(info.read_bytes())
+keys = ("NSCameraUsageDescription", "NSMicrophoneUsageDescription", "NSPhotoLibraryUsageDescription")
+empty = [key for key in keys if key in data and not data[key].strip()]
+if empty:
+    for key in empty:
+        del data[key]
+    info.write_bytes(plistlib.dumps(data, sort_keys=False))
+PY

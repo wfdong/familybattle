@@ -104,3 +104,7 @@ Use the repository wrapper to regenerate Xcode projects. It compiles the Swift b
 ```
 
 The wrapper requires Godot 4.7.2 and its matching export templates. The iOS target remains 15.0, with iPhone and iPad portrait support. The generated version is 0.9.0. The Xcode-local StoreKit configuration is development-only. Use a signed device build and disable that configuration for Apple Sandbox. [StoreKit integration and local tests](STOREKIT_INTEGRATION.md) · [Apple Sandbox acceptance](APP_STORE_CONNECT_IAP.md)
+
+## V1.0 release candidate export
+
+The current wrapper exports version 1.0.0 and uses `IOS_BUILD_NUMBER` for the Xcode build string. The local default is 1. Use separate Debug and Release projects, confirm the next build number in App Store Connect, and use the generated Release scheme for Archive. [Exact commands, signing and validation](V1_RELEASE_CHECKLIST.md#build-and-signing)

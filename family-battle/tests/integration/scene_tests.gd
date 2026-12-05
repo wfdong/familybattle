@@ -38,6 +38,32 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		return
 	check.call("Settings displays both feedback toggles",
 		_button(tree, &"Sound") != null and _button(tree, &"Vibration") != null)
+	var privacy := _button(tree, &"OpenPrivacyPolicy")
+	check.call("Settings exposes a named Privacy Policy control",
+		privacy != null and privacy.accessibility_name == "Privacy Policy")
+	if not await _press_and_open(tree, &"OpenPrivacyPolicy", SceneRouter.PRIVACY, check):
+		return
+	var policy := tree.current_scene as MenuPage
+	var text := ""
+	for child in policy.body.get_children():
+		if child is Label:
+			text += (child as Label).text
+	check.call("Privacy Policy explains local saves, purchases and deletion in the app",
+		"BITCRAFT LABS" in text and "tournament progress" in text
+		and "Restore Purchases" in text and "Delete App" in text)
+	var open_notices := _button(tree, &"OpenSourceNotices")
+	if open_notices != null:
+		open_notices.pressed.emit()
+	var notices := policy.get_node_or_null("SourceNotices") as AcceptDialog
+	var license_text := notices.get_node_or_null("NoticeText") as RichTextLabel if notices != null else null
+	check.call("Privacy Policy opens bundled Godot and third-party notices",
+		notices != null and notices.visible and license_text != null
+		and "Godot Engine" in license_text.text and "Third-party components" in license_text.text
+		and Engine.get_license_text() in license_text.text)
+	if notices != null:
+		notices.hide()
+	if not await _press_and_open(tree, &"PrivacyBack", SceneRouter.SETTINGS, check):
+		return
 	if not await _press_and_open(tree, &"SettingsBack", SceneRouter.MENU, check):
 		return
 	if not await _press_and_open(tree, &"tap_battle", SceneRouter.MODES, check):

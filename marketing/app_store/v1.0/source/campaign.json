@@ -1,0 +1,10 @@
+[
+  {"slug":"play-together","headline":["Play Together.","Anywhere."],"subtitle":"6 Games · 1 Device","note":"Four free games · Two with Full Game","tint":"FFF1DB","accent":"E9B16F","capture":"home-free","layout":"screen"},
+  {"slug":"challenge-your-friends","headline":["Challenge","Your Friends"],"subtitle":"2 Players · One Screen","tint":"E3F2FD","accent":"72AAE6","capture":"air-hockey-active","layout":"screen"},
+  {"slug":"catch-the-biggest-fish","headline":["Catch the","Biggest Fish"],"subtitle":"Cast · Reel · Win","tint":"DDF2EB","accent":"72BBAE","capture":"fishing-catch","layout":"screen"},
+  {"slug":"every-skill-level","headline":["Fun for Every","Skill Level"],"subtitle":"3 Helping Levels","tint":"ECE4F8","accent":"AD94D3","capture":"family-setup","layout":"screen"},
+  {"slug":"become-the-champion","headline":["Become the","Champion"],"subtitle":"Quick · Family · Grand Cup","note":"Quick Cup free · Family and Grand with Full Game","tint":"FFEED1","accent":"DFA44D","capture":"championship","layout":"screen"},
+  {"slug":"play-the-computer","headline":["Play Against","the Computer"],"subtitle":"Easy · Normal · Hard","tint":"FFE7DF","accent":"ED9A83","capture":"computer-difficulty","layout":"screen"},
+  {"slug":"four-free-games","headline":["4 Free Games.","No Ads."],"subtitle":"Unlimited Offline Fun","tint":"E0F1E5","accent":"86B996","capture":"home-free","layout":"free"},
+  {"slug":"unlock-all-the-fun","headline":["Unlock All","the Fun"],"subtitle":"One Optional Purchase","note":"Reaction Battle · Sumo Battle · Bigger cups","tint":"E6E9F7","accent":"9D9DD3","capture":"cup-full","layout":"full"}
+]
