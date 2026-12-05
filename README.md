@@ -1,6 +1,15 @@
 # Family Battle
 
-Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. Version 0.8.0 has six mini-games and offline tournaments in 1 Player, 2 Players, and Family Mode.
+Family Battle is an offline collection of same-device mini-games from BITCRAFT LABS. It has six mini-games and local tournaments in 1 Player, 2 Players, and Family Mode. The current stable checkpoint is 0.9.0 and includes Free Edition and Full Game on iOS.
+
+| Content | Free Edition | Full Game |
+| --- | --- | --- |
+| Tap Battle, Air Hockey, Tic Tac Toe and Fishing Battle | Unlimited, all modes | Unlimited, all modes |
+| Reaction Battle and Sumo Battle | Visible with a Full Game lock | Unlimited, all modes |
+| Quick Cup | Three distinct games from the four free titles | Three distinct games from all six titles |
+| Family Cup and Grand Cup | Require Full Game | Five or six distinct games from all six titles |
+
+All available games and cups include Easy, Normal and Hard for 1 Player, same-device 2 Players, and all Family assistance choices. iOS uses Apple StoreKit 2 for the one-time Full Game purchase. Other platforms start in Free Edition. A labelled desktop development mock exercises the purchase flows without payments. [Monetisation and offline access](docs/MONETISATION.md)
 
 ## Requirements
 
@@ -24,7 +33,7 @@ Choose a game, then **1 Player**, **2 Players**, or **Family Mode**. Choose **Ea
 
 In **Family Mode**, choose which player receives assistance, choose **A Little Help**, **More Help**, or **Super Help**, and read the game-specific preview before pressing **Start**. A star marks the assisted player during the match. **Play Again** keeps the selection and **Change Assistance** returns to setup.
 
-Choose **Tournament** on the home screen to play a Quick Cup (3 games), Family Cup (5 games), or Grand Cup (6 games). Pick a mode, review the game order, and reshuffle before starting if you like. A match win earns 3 cup points and a draw earns 1 each. Use **View Standings** after a match and **Next Game** when you are ready.
+Choose **Tournament** on the home screen to play a Quick Cup (3 games). Full Game also unlocks Family Cup (5 games) and Grand Cup (6 games). Pick a mode, review the game order, and reshuffle before starting if you like. A match win earns 3 cup points and a draw earns 1 each. Use **View Standings** after a match and **Next Game** when you are ready.
 
 **Save and Exit** keeps completed results on the device. Reopen **Resume Tournament** after interruption. A match interrupted by closing the app or saving and exiting restarts from its opening state. Normal backgrounding uses the existing in-game pause. **Play Again** on the championship screen starts a fresh cup with the same settings and sequence. [Tournament acceptance checklist](docs/MANUAL_TEST_PLAN.md#v07-iphone-and-ipad-acceptance)
 
@@ -50,6 +59,8 @@ From the repository root:
 Set `GODOT_BIN` to override engine discovery. The script imports resources, runs deterministic unit and scene-integration checks, and exits nonzero on a failed check, engine error or missing completion summary. For a standalone startup smoke test, run `godot --headless --path family-battle --quit-after 120`.
 
 ## Release status
+
+V0.9 release readiness is **PASS**. The user reported a verified Apple Sandbox purchase on a physical device, a fully offline cold launch with Full Game still available, and all 12 offline entitlement checks passing. The physical device type was not specified. [V0.9 checkpoint](docs/MANUAL_TEST_PLAN.md#v09-stable-release-checkpoint) · [Native integration and export](docs/STOREKIT_INTEGRATION.md) · [App Store Connect setup](docs/APP_STORE_CONNECT_IAP.md)
 
 V0.8.0 release readiness is **PASS**. The user reported successful physical iPhone and iPad acceptance. The release checkpoint passed all 1,102 automated checks. [V0.8 acceptance record](docs/MANUAL_TEST_PLAN.md#v08-stable-release-acceptance) · [Performance and build report](docs/PERFORMANCE_REPORT.md)
 

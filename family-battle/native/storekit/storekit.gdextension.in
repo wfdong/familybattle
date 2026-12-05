@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "family_battle_storekit_init"
+compatibility_minimum = "4.7.2"
+
+[libraries]
+ios = "res://ios/storekit/FamilyBattleStoreKit.xcframework"
+macos = "res://ios/storekit/editor_stub.dylib"

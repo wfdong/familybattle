@@ -71,7 +71,7 @@ func _ready() -> void:
 		return
 
 	_present_result()
-	var again := BattleUI.button("Play Again", SceneRouter.play_again, &"CoralButton")
+	var again := BattleUI.button("Play Again", SceneRouter.request_replay, &"CoralButton")
 	again.name = &"PlayAgain"
 	body.add_child(again)
 	BattleUI.motion_button(again)

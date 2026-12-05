@@ -201,3 +201,17 @@ The iOS preset uses a pack filter for development fixtures and keeps the native 
 ## V0.8 independent review
 
 Dynamic button captions update the visible text and accessible name together. Result-save failures share the existing tournament modal guard, so rapid retries cannot stack dialogs or detach focus from the retry action. The dialog surface is opaque while its content animates. Backgrounding and focus loss settle the completed Tic Tac Toe board and cancel celebration callbacks waiting on layout. These changes leave gameplay outcomes and tournament save order intact.
+
+## V0.9A monetisation
+
+`GameRegistry` still describes the six implemented games and their supported modes. `AccessPolicy` applies commercial rules to stable game IDs, modes and cup types. `PurchaseManager` supplies the current entitlement and builds eligible pools for the existing seeded tournament shuffle. `SceneRouter` checks navigation, launch and replay. `TournamentManager` validates entitlement before saving a new tournament or issuing a launch attempt. [Full access policy](MONETISATION.md)
+
+Tournament decoding still validates the entire save against the registry. It preserves content currently locked by entitlement. A separate access decision routes an unfinished protected cup to saved standings with restore and abandonment actions. An already issued match attempt can submit its result once using the same identity and save rules. Access is checked again before the next launch.
+
+The configured provider owns commercial signals. Verified ownership is distinct from product information, operation request IDs and pending approval. The no-store provider grants no premium access. The development provider lives under excluded test resources and its injection and command-line loading both require a debug runtime. The scene-owned purchase panel shares theme, safe area and accessibility controls. Its temporary gate state is bound to that panel and is cleared on dismissal, focus loss and backgrounding.
+
+## V0.9B and V0.9C native StoreKit
+
+The iOS provider is a GDScript adapter backed by a static GDExtension. The C binding registers a narrow command and event interface. A Swift MainActor service validates StoreKit transactions and runs one update listener plus an unfinished recovery task. The purchase manager polls the in-memory queue independently of scene lifetime. It applies an entitlement before giving Swift the acknowledgement for StoreKit finish. Swift invalidates stale entitlement snapshots and verifies bundle, product, type and environment. Only Debug accepts verified Xcode-local transactions. [Native integration](STOREKIT_INTEGRATION.md)
+
+The V0.9 stable checkpoint records user-confirmed access after a fully offline cold launch on a physical device following an Apple Sandbox purchase. This confirms the reported StoreKit entitlement reuse on that device. Reinstallation, cross-device restore, and Apple Account isolation have separate acceptance scenarios. The Home card order belongs to the Home scene. Tournament pools continue to use registry order, and saved cups retain their existing sequence and format. [V0.9 checkpoint](MANUAL_TEST_PLAN.md#v09-stable-release-checkpoint)

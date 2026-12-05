@@ -29,7 +29,7 @@ func _ready() -> void:
 		_mode_choice("1 Player", "Play against the computer.", &"SinglePlayer", &"computer", _choose_difficulty)
 	if _game.supports(GameMode.Kind.LOCAL_TWO_PLAYER):
 		_mode_choice("2 Players", "Play together on one device.", &"LocalTwoPlayer", &"local",
-			SceneRouter.start_game.bind(GameMode.Kind.LOCAL_TWO_PLAYER))
+			_play_local)
 	if _game.supports(GameMode.Kind.FAMILY):
 		_mode_choice("Family Mode", "Choose extra help for one player.", &"FamilyMode", &"family", _choose_family)
 	_make_difficulty()
@@ -184,9 +184,20 @@ func _refresh_setup() -> void:
 
 
 func _play_family() -> void:
-	SceneRouter.start_family(_selected_player, _level)
+	_offer_access(SceneRouter.start_family(_selected_player, _level))
+
+
+func _play_local() -> void:
+	_offer_access(SceneRouter.start_game(GameMode.Kind.LOCAL_TWO_PLAYER))
 
 
 func _play_solo(level: int) -> void:
-	if SceneRouter.start_game(GameMode.Kind.SINGLE_PLAYER, level) == OK:
+	var result := SceneRouter.start_game(GameMode.Kind.SINGLE_PLAYER, level)
+	if result == OK:
 		SettingsManager.set_ai_difficulty(level)
+	_offer_access(result)
+
+
+func _offer_access(result: Error) -> void:
+	if result == ERR_UNAUTHORIZED:
+		SceneRouter.request_purchase(false, "%s is part of Full Game." % _game.display_name)

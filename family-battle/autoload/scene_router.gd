@@ -4,7 +4,7 @@ const MENU := "res://scenes/main_menu/main_menu.tscn"
 const MODES := "res://scenes/mode_selection/mode_selection.tscn"
 const SETTINGS := "res://scenes/settings/settings.tscn"
 const TOURNAMENT := "res://scenes/tournament/tournament.tscn"
-enum CupPage { SETUP, PREVIEW, STANDINGS, FINAL }
+enum CupPage { SETUP, PREVIEW, STANDINGS, FINAL, LOCKED }
 
 var cup_page := CupPage.SETUP
 var cup_type := TournamentConfig.Cup.QUICK
@@ -37,6 +37,8 @@ func show_modes(game_id: StringName, family_setup: FamilyModeConfig = null) -> E
 	var game := AppState.registry.find(game_id)
 	if game == null or game.availability != GameDefinition.Availability.PLAYABLE:
 		return ERR_UNAVAILABLE
+	if not PurchaseManager.can_access_game(game_id):
+		return ERR_UNAUTHORIZED
 	if family_setup != null:
 		if not FamilyModeConfig.valid(family_setup.assisted_player, family_setup.level):
 			return ERR_INVALID_PARAMETER
@@ -87,6 +89,8 @@ func _launch_game(
 	var game := AppState.selected_game
 	if game == null or not game.supports(mode):
 		return ERR_UNAVAILABLE
+	if not PurchaseManager.can_access_game_mode(game.id, mode):
+		return ERR_UNAUTHORIZED
 	var error := _change_scene(game.scene_path)
 	if error == OK:
 		AudioManager.stop()
@@ -130,6 +134,11 @@ func _change_scene(path: String) -> Error:
 	# Godot detaches the old scene immediately and installs its replacement later.
 	if get_tree().current_scene == null:
 		return ERR_BUSY
+	if _purchase_open():
+		return ERR_BUSY
+	for game in AppState.registry.all():
+		if path == game.scene_path and not PurchaseManager.can_access_game(game.id):
+			return ERR_UNAUTHORIZED
 	return get_tree().change_scene_to_file(path)
 
 
@@ -139,9 +148,19 @@ func show_tournament(page: CupPage) -> Error:
 	if page == CupPage.SETUP or page == CupPage.PREVIEW:
 		if TournamentManager.has_unfinished() or TournamentManager.recovery_issue:
 			return ERR_ALREADY_IN_USE
+		if page == CupPage.PREVIEW:
+			if not PurchaseManager.can_access_cup(cup_type):
+				return ERR_UNAUTHORIZED
+			for id: String in cup_preview:
+				if not PurchaseManager.can_access_game_mode(StringName(id), cup_mode):
+					return ERR_UNAUTHORIZED
 	elif TournamentManager.active == null or TournamentManager.result_pending():
 		return ERR_UNAVAILABLE
 	elif (page == CupPage.FINAL) != (TournamentManager.active.status == TournamentSession.Status.COMPLETED):
+		return ERR_UNAVAILABLE
+	elif page == CupPage.STANDINGS and not PurchaseManager.can_resume_tournament(TournamentManager.active):
+		return ERR_UNAUTHORIZED
+	elif page == CupPage.LOCKED and PurchaseManager.can_resume_tournament(TournamentManager.active):
 		return ERR_UNAVAILABLE
 	var error := _change_scene(TOURNAMENT)
 	if error == OK:
@@ -152,7 +171,7 @@ func show_tournament(page: CupPage) -> Error:
 
 
 func open_tournament() -> void:
-	if get_tree().current_scene == null or _tournament_dialog_open():
+	if get_tree().current_scene == null or _tournament_dialog_open() or _purchase_open():
 		return
 	if TournamentManager.recovery_issue:
 		var dialog := _dialog("Tournament save unavailable",
@@ -160,7 +179,7 @@ func open_tournament() -> void:
 			"Discard Save", "Keep Save")
 		dialog.confirmed.connect(_discard_unreadable_save)
 	elif TournamentManager.active != null:
-		show_tournament(CupPage.STANDINGS if TournamentManager.has_unfinished() else CupPage.FINAL)
+		show_tournament(_current_cup_page())
 	else:
 		show_tournament(CupPage.SETUP)
 
@@ -170,8 +189,10 @@ func launch_tournament_game() -> Error:
 	if current == null:
 		return ERR_BUSY
 	if current.scene_file_path != TOURNAMENT or cup_page not in [CupPage.PREVIEW, CupPage.STANDINGS] \
-			or _tournament_dialog_open():
+			or _tournament_dialog_open() or _purchase_open():
 		return ERR_UNAVAILABLE
+	if not PurchaseManager.can_resume_tournament(TournamentManager.active):
+		return ERR_UNAUTHORIZED
 	var session := TournamentManager.launch()
 	if session == null:
 		return TournamentManager.save_error if TournamentManager.save_error != OK else ERR_UNAVAILABLE
@@ -193,13 +214,13 @@ func show_tournament_after_result() -> Error:
 	var error := TournamentManager.retry()
 	if error != OK:
 		return error
-	return show_tournament(CupPage.STANDINGS if TournamentManager.has_unfinished() else CupPage.FINAL)
+	return show_tournament(_current_cup_page())
 
 
 func confirm_tournament_exit(pause_before_exit: Callable = Callable()) -> void:
 	if not TournamentManager.has_unfinished() or get_tree().current_scene == null:
 		return
-	if _tournament_dialog_open():
+	if _tournament_dialog_open() or _purchase_open():
 		return
 	if pause_before_exit.is_valid():
 		pause_before_exit.call()
@@ -260,5 +281,43 @@ func _tournament_dialog_open() -> bool:
 	var current := get_tree().current_scene
 	for child in current.get_children():
 		if child is TournamentDialog and child.visible:
+			return true
+	return false
+
+
+func _current_cup_page() -> CupPage:
+	if not TournamentManager.has_unfinished():
+		return CupPage.FINAL
+	return CupPage.STANDINGS if PurchaseManager.can_resume_tournament(TournamentManager.active) else CupPage.LOCKED
+
+
+func can_submit_cup_action(screen: Control) -> bool:
+	return screen == get_tree().current_scene and not _purchase_open() and not _tournament_dialog_open()
+
+
+func select_home_game(game: StringName) -> void:
+	if show_modes(game) == ERR_UNAUTHORIZED:
+		var definition := AppState.registry.find(game)
+		request_purchase(false, "%s is part of Full Game." % definition.display_name)
+
+
+func request_replay() -> void:
+	if play_again() == ERR_UNAUTHORIZED:
+		request_purchase(false, "Unlock Full Game to play this game again.")
+
+
+func request_purchase(restore_first := false, reason := "") -> Error:
+	var current := get_tree().current_scene as SafeScreen
+	if current == null or (AppState.session != null and AppState.result == null):
+		return ERR_UNAVAILABLE
+	if _purchase_open() or _tournament_dialog_open():
+		return ERR_BUSY
+	current.add_child(PurchasePanel.new(restore_first, reason))
+	return OK
+
+
+func _purchase_open() -> bool:
+	for child in get_tree().current_scene.get_children():
+		if child is PurchasePanel and child.visible:
 			return true
 	return false

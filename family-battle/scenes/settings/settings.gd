@@ -1,6 +1,8 @@
 extends MenuPage
 
 var _save_status: Label
+var _full_game_status: Label
+var _unlock: Button
 
 
 func _ready() -> void:
@@ -20,6 +22,18 @@ func _ready() -> void:
 	_save_status = BattleUI.label("Changes could not be saved.", 23, BattleUI.MUTED)
 	_save_status.hide()
 	body.add_child(_save_status)
+	var purchases := BattleUI.display("Purchases", 32)
+	body.add_child(purchases)
+	_full_game_status = BattleUI.display("Full Game Unlocked", 25)
+	body.add_child(_full_game_status)
+	_unlock = BattleUI.button(FullGameProduct.DISPLAY_NAME, SceneRouter.request_purchase, &"QuietButton")
+	_unlock.name = &"UnlockFullGame"
+	body.add_child(_unlock)
+	var restore := BattleUI.button("Restore Purchases", SceneRouter.request_purchase.bind(true), &"QuietButton")
+	restore.name = &"SettingsRestore"
+	body.add_child(restore)
+	PurchaseManager.entitlement_updated.connect(_refresh_purchases)
+	_refresh_purchases()
 	add_menu_button().name = &"SettingsBack"
 
 
@@ -43,3 +57,9 @@ func _make_toggle(caption: String, enabled: bool, save: Callable) -> Button:
 func _set_caption(toggle: Button, caption: String, enabled: bool) -> void:
 	toggle.text = "%s   ·   %s" % [caption, "✓ On" if enabled else "Off"]
 	toggle.accessibility_name = "%s. %s" % [caption, "On" if enabled else "Off"]
+
+
+func _refresh_purchases() -> void:
+	var owned := PurchaseManager.entitlement == PurchaseProvider.Entitlement.FULL_GAME
+	_full_game_status.visible = owned
+	_unlock.visible = not owned

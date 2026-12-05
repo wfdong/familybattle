@@ -93,3 +93,14 @@ The installed exporter generated the opaque sRGB master at `FamilyBattle/Images.
 Recreate the generated Xcode project after updating the preset. Verify the AppIcon asset catalog and both version fields. Both project-only exports built with signing disabled. The unsigned archive measures local build output. A signed device install or distribution export requires the existing provisioning workflow. [Measured bundle breakdown](PERFORMANCE_REPORT.md#ios-build-size)
 
 At the V0.8 stable checkpoint, the user reported successful physical iPhone and iPad acceptance. The current local Xcode export used 0.8.0 for both marketing and build versions in Debug and Release. The checkpoint restored the export settings in the table above after finding those fields at their defaults. Other preset fields, including signing, were preserved. Both fresh resource packs opened all six games and the generated icon matched the master. [V0.8 acceptance record](MANUAL_TEST_PLAN.md#v08-stable-release-acceptance)
+
+## V0.9 iOS export with StoreKit
+
+Use the repository wrapper to regenerate Xcode projects. It compiles the Swift bridge and static Godot extension with the Xcode SDK, preserves your local signing settings and populates the project with the existing app icon and launch artwork.
+
+```sh
+./family-battle/scripts/export_ios.sh debug /absolute/output/FamilyBattle.xcodeproj
+./family-battle/scripts/export_ios.sh release /absolute/release/FamilyBattle.xcodeproj
+```
+
+The wrapper requires Godot 4.7.2 and its matching export templates. The iOS target remains 15.0, with iPhone and iPad portrait support. The generated version is 0.9.0. The Xcode-local StoreKit configuration is development-only. Use a signed device build and disable that configuration for Apple Sandbox. [StoreKit integration and local tests](STOREKIT_INTEGRATION.md) · [Apple Sandbox acceptance](APP_STORE_CONNECT_IAP.md)

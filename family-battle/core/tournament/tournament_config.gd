@@ -82,16 +82,11 @@ static func decode(value: Variant) -> TournamentConfig:
 	return config if config.valid() else null
 
 
-static func sequence(
-	config: TournamentConfig, registry: GameRegistry, random: RandomNumberGenerator
-) -> PackedStringArray:
-	var eligible := PackedStringArray()
-	if config == null or not config.valid():
-		return eligible
-	for game in registry.all():
-		if game.supports(config.mode) and ResourceLoader.exists(game.scene_path, "PackedScene") and game.id not in eligible:
-			eligible.append(game.id)
-	var count: int = LENGTHS[config.cup]
+func sequence(eligible_games: PackedStringArray, random: RandomNumberGenerator) -> PackedStringArray:
+	if not valid():
+		return PackedStringArray()
+	var eligible := eligible_games.duplicate()
+	var count: int = LENGTHS[cup]
 	if eligible.size() < count:
 		return PackedStringArray()
 	# Fisher–Yates selects without replacement using a dedicated RNG.

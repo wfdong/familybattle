@@ -34,6 +34,8 @@ func _draw() -> void:
 	draw_set_transform((size - Vector2.ONE * MARK_SIZE * scale_factor) * 0.5,
 		0.0, Vector2.ONE * scale_factor)
 	match symbol:
+		&"lock":
+			_draw_lock()
 		&"trophy":
 			draw_texture_rect(TROPHY, Rect2(0, 0, MARK_SIZE, MARK_SIZE), false)
 		&"local":
@@ -159,3 +161,10 @@ func _draw_computer() -> void:
 	for eye in [36, 64]:
 		draw_circle(Vector2(eye, 48), 5, BattleUI.NAVY, true, -1, true)
 	draw_arc(Vector2(50, 57), 11, 0.18, PI - 0.18, 20, BattleUI.NAVY, 4.0, true)
+
+
+func _draw_lock() -> void:
+	draw_arc(Vector2(50, 44), 22, PI, TAU, 24, BattleUI.NAVY, 8, true)
+	draw_style_box(BattleUI.surface(BattleUI.GOLD_LIGHT, BattleUI.NAVY, 11, 3), Rect2(20, 42, 60, 45))
+	draw_circle(Vector2(50, 62), 6, BattleUI.NAVY, true, -1, true)
+	draw_line(Vector2(50, 66), Vector2(50, 74), BattleUI.NAVY, 4, true)

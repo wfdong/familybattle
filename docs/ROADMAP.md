@@ -57,6 +57,24 @@
 - Release readiness **PASS**. The user reported successful physical iPhone and iPad acceptance, and the checkpoint passed all 1,102 automated checks. [V0.8 acceptance record](MANUAL_TEST_PLAN.md#v08-stable-release-acceptance)
 - V0.8 is ready to serve as the baseline for V0.9. [Performance report](PERFORMANCE_REPORT.md)
 
+## V0.9A internal milestone
+
+- Introduces the four-game Free Edition, free Quick Cups, Full Game access policy, grown-up gate, purchase UI and development-only provider. V0.8.0 remains the stable release. [Monetisation](MONETISATION.md) · [Validation](MANUAL_TEST_PLAN.md#v09a-monetisation-validation)
+
+## V0.9B
+
+- Integrated the native Apple provider and repeatable iOS export with version 0.9.0. [Integration](STOREKIT_INTEGRATION.md)
+
+## V0.9C independent review
+
+- Hardened the verification and finishing path, separated Release from Xcode-local transactions, and added guardrails for modal expiry, pending approval and stale tournament actions.
+- The independent review recorded **CONDITIONAL PASS** while the physical purchase and offline-access checks were pending.
+
+## V0.9 stable checkpoint
+
+- Release readiness **PASS**. The user confirmed a physical-device Apple Sandbox purchase and all 12 offline entitlement checks, including a fully offline cold launch. [Acceptance record](MANUAL_TEST_PLAN.md#v09-stable-release-checkpoint)
+- V0.9 is ready to serve as the baseline for V1.0 App Store release preparation. Device-specific coverage, outstanding Sandbox scenarios, distribution verification, and App Review remain part of that preparation. [Device procedures](APP_STORE_CONNECT_IAP.md)
+
 ## Future milestones
 
 - Review how Air Hockey feels when both players converge on the puck. Retain the targeted pursuit benchmark as a stress comparison for that review. [Benchmark methodology](MANUAL_TEST_PLAN.md#v06-automated-and-desktop-validation)

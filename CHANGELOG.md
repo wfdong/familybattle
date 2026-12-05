@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.9.0
+
+### Stable release checkpoint
+
+- Release readiness **PASS**. The user reported a verified Apple Sandbox purchase on physical hardware, an offline cold launch that retained Full Game, and 12 of 12 offline entitlement checks passed. Device-specific and additional commerce test outcomes remain unconfirmed.
+- Preserved all 1,210 Godot checks, including the nine Home order checks added after the independent review. Fresh unsigned arm64 iOS builds and the native StoreKit checks passed. [Checkpoint record](docs/MANUAL_TEST_PLAN.md#v09-stable-release-checkpoint)
+
+### V0.9B and V0.9C
+
+- Integrated Apple's StoreKit 2 for localized price, native purchase confirmation, current entitlements, transaction updates and explicit Restore Purchases.
+- Added an automated iOS export that builds and links the native bridge and excludes commerce test resources from the app.
+- The independent review added bundle and environment validation, Xcode-local rejection in Release, and guards against stale entitlement snapshots and tournament actions behind the grown-up gate. It also time-limited gate authorization and improved malformed event and pending handling.
+- Home displays Tap Battle, Air Hockey, Tic Tac Toe, and Fishing Battle first, followed by Reaction Battle and Sumo Battle. Unlocking Full Game removes the locks in place. [Home order acceptance](docs/MANUAL_TEST_PLAN.md#v09-home-card-order)
+- At the independent review, release readiness was **CONDITIONAL PASS** pending physical Apple Sandbox acceptance. [Independent review](docs/MANUAL_TEST_PLAN.md#v09c-independent-release-review)
+
+## V0.9A · internal milestone
+
+- Added unlimited access to four free games in every mode and free Quick Cups drawn from those four titles. Full Game adds Reaction Battle, Sumo Battle, Family Cup, Grand Cup and a six-game Quick Cup pool.
+- Added a dismissible grown-up gate, paywall and Settings purchase actions. The production fallback stays in Free Edition until a native provider can verify ownership. The labelled mock runs only in development.
+- Kept existing cup sequences and results intact across upgrades, uncertain entitlement and verified revocation. A live match can finish before the next access check.
+- Documented the bundle-aligned product ID, Australian pricing target and StoreKit follow-up. [Monetisation](docs/MONETISATION.md) · [Validation](docs/MANUAL_TEST_PLAN.md#v09a-monetisation-validation)
+
 ## 0.8.0
 
 ### Stable release checkpoint

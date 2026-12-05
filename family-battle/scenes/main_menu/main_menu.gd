@@ -1,8 +1,13 @@
 extends MenuPage
 
 const MASCOTS := preload("res://assets/illustrations/mascots.svg")
+# Registry order is also used by the seeded tournament shuffle.
+const HOME_CARD_ORDER := [
+	&"tap_battle", &"air_hockey", &"tic_tac_toe", &"fishing_battle", &"reaction_battle", &"sumo_battle",
+]
 
 var _grid: GridContainer
+var _unlock: Button
 
 
 func _ready() -> void:
@@ -20,10 +25,18 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("h_separation", BattleUI.SPACE)
 	_grid.add_theme_constant_override("v_separation", BattleUI.SPACE)
 	body.add_child(_grid)
-	for game in AppState.registry.all():
-		_grid.add_child(_make_card(game))
+	for id: StringName in HOME_CARD_ORDER:
+		var game := AppState.registry.find(id)
+		if game != null:
+			_grid.add_child(_make_card(game))
+	_unlock = BattleUI.button(FullGameProduct.DISPLAY_NAME, SceneRouter.request_purchase, &"QuietButton")
+	_unlock.name = &"UnlockFullGame"
+	BattleUI.motion_button(_unlock)
+	body.add_child(_unlock)
 	body.resized.connect(_update_columns)
+	PurchaseManager.entitlement_updated.connect(_refresh_access)
 	_update_columns()
+	_refresh_access()
 
 
 func _make_toolbar() -> void:
@@ -75,7 +88,7 @@ func _update_columns() -> void:
 
 func _make_card(game: GameDefinition) -> Button:
 	var playable := game.availability == GameDefinition.Availability.PLAYABLE
-	var card := BattleUI.button(game.display_name, SceneRouter.show_modes.bind(game.id), &"QuietButton")
+	var card := BattleUI.button(game.display_name, SceneRouter.select_home_game.bind(game.id), &"QuietButton")
 	card.name = game.id
 	card.disabled = not playable
 	card.focus_mode = Control.FOCUS_ALL if playable else Control.FOCUS_NONE
@@ -86,8 +99,32 @@ func _make_card(game: GameDefinition) -> Button:
 	card.add_theme_stylebox_override("normal", BattleUI.surface(tint, tint.darkened(0.12)))
 	card.add_theme_stylebox_override("hover", BattleUI.surface(tint.lightened(0.28), tint.darkened(0.15)))
 	card.add_theme_stylebox_override("pressed", BattleUI.surface(tint.darkened(0.09), tint.darkened(0.23), BattleUI.CARD_RADIUS, 0))
-	BattleUI.card_content(card, game.display_name, "" if playable else "Coming Soon", GameIcon.new(game.id, 91), BattleUI.NAVY, true)
+	BattleUI.card_content(card, game.display_name, "Full Game" if game.id in AccessPolicy.FULL_GAME_ADDITIONS
+		else ("" if playable else "Coming Soon"), GameIcon.new(game.id, 91), BattleUI.NAVY, true)
+	if game.id in AccessPolicy.FULL_GAME_ADDITIONS:
+		var lock := GameIcon.new(&"lock", 37)
+		lock.name = &"CommercialLock"
+		card.add_child(lock)
+		lock.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		lock.offset_left = -45
+		lock.offset_top = 6
+		lock.offset_right = -8
+		lock.offset_bottom = 43
 	return card
+
+
+func _refresh_access() -> void:
+	_unlock.visible = PurchaseManager.entitlement != PurchaseProvider.Entitlement.FULL_GAME
+	for id: StringName in AccessPolicy.FULL_GAME_ADDITIONS:
+		var card := _grid.get_node_or_null(NodePath(String(id))) as Button
+		if card == null:
+			continue
+		var locked := not PurchaseManager.can_access_game(id)
+		card.get_node("CommercialLock").visible = locked
+		var detail := card.find_child("CardDescription", true, false) as Label
+		if detail != null:
+			detail.visible = locked
+		card.accessibility_name = "%s, %s" % [card.text, "Full Game required" if locked else "Play"]
 
 
 func _make_tournament_entry() -> void:

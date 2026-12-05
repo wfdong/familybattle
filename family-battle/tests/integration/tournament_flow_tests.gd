@@ -26,21 +26,21 @@ static func _configuration(check: Callable) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 700
 	var grand := TournamentConfig.new(TournamentConfig.Cup.GRAND, LOCAL)
-	var sequence := TournamentConfig.sequence(grand, registry, random)
+	var sequence := PurchaseManager.tournament_sequence(grand, registry, random)
 	check.call("Grand Cup samples all six eligible games exactly once",
 		sequence.size() == 6 and _unique(sequence) and registry.all().all(func(game: GameDefinition) -> bool:
 			return game.id in sequence))
 	random.seed = 700
 	seed(839)
 	var first := randi()
-	var after_reshuffle := TournamentConfig.sequence(grand, registry, random)
+	var after_reshuffle := PurchaseManager.tournament_sequence(grand, registry, random)
 	var second := randi()
 	seed(839)
 	check.call("Seeded shuffle reproduces the list without consuming game-global random values",
 		sequence == after_reshuffle and first == randi() and second == randi())
 	randomize()
 	check.call("A further pre-start shuffle changes the seeded preview",
-		sequence != TournamentConfig.sequence(grand, registry, random))
+		sequence != PurchaseManager.tournament_sequence(grand, registry, random))
 	check.call("Configuration rejects unknown cups, modes, difficulty and assistance or mixed fields",
 		not TournamentConfig.new(-1, LOCAL).valid()
 		and not TournamentConfig.new(1, 4 as GameMode.Kind).valid()
@@ -51,7 +51,7 @@ static func _configuration(check: Callable) -> void:
 	var bad_registry := GameRegistry.new()
 	bad_registry.find(&"tap_battle").supported_modes = [SOLO]
 	check.call("Grand Cup refuses insufficient eligible games and rejects unsupported saved entries",
-		TournamentConfig.sequence(grand, bad_registry, random).is_empty()
+		PurchaseManager.tournament_sequence(grand, bad_registry, random).is_empty()
 		and TournamentSession.fresh(grand, sequence, bad_registry) == null)
 	var session := TournamentSession.fresh(grand, sequence, registry)
 	var altered := session.games()
@@ -218,7 +218,7 @@ static func _simulate(manager: Node, check: Callable) -> void:
 	var failures := 0
 	for run in 130:
 		var config := configs[run] if run < configs.size() else configs[random.randi_range(0, configs.size() - 1)]
-		var games := TournamentConfig.sequence(config, AppState.registry, random)
+		var games := PurchaseManager.tournament_sequence(config, AppState.registry, random)
 		var passed := _run_simulation(manager, config, games, random, encountered)
 		failures += int(not passed)
 		check.call("Tournament flow simulation %03d persists exact points and accepts each slot once" % (run + 1), passed)
@@ -288,7 +288,7 @@ static func _draw_distributions(manager: Node, check: Callable) -> void:
 	for distribution in 27:
 		manager.abandon()
 		var config := TournamentConfig.new(TournamentConfig.Cup.QUICK, LOCAL)
-		var games := TournamentConfig.sequence(config, registry, random)
+		var games := PurchaseManager.tournament_sequence(config, registry, random)
 		sequences[",".join(games)] = true
 		var started: Error = manager.start(config, games)
 		var expected := Vector2i.ZERO

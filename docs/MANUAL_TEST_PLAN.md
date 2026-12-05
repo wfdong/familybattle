@@ -365,3 +365,74 @@ For a future rerun, use the signed 0.8.0 build on a physical iPhone and iPad. Re
 Native macOS uses real application scenes at simulated phone and tablet window sizes. The user subsequently reported overall physical-device acceptance. Device-level measurements and itemized results remain unavailable. The forced-exit probe uses a deliberately truncated temporary file and does not interrupt the production rename operation.
 
 The independent review preserved all 1,073 V0.8 implementation checks and added 29. The headless and native macOS suites each passed **1,102 checks with zero failures**. The new cases exercised all six games in all three standalone modes in a narrow desktop window, and covered dynamic accessibility names, animation cancellation, and the save-error retry dialog. The production tournament suite, seven-phase forced-exit probe, physics, AI, import, startup and both unsigned iOS exports also passed. [Final native gallery](screenshots/v0.8-review/)
+
+## V0.9A monetisation validation
+
+### Desktop and automated evidence
+
+- The V0.8 baseline ran at 1,102 checks before changes. V0.9A adds 78 checks for free and verified access, launch and replay decisions, seeded Quick Cup eligibility, protected saves, purchase states, gate retry and interruption, and verified restore and revocation.
+- Godot 4.7.2 passed **1,180 checks with zero failures** in both the headless and native macOS suites. Headless import and 120-frame startup passed. A separate macOS Release build rejected mock activation and exposed only the four free game routes. The unsigned iOS Release pack excluded the mock provider and test harness.
+- The existing stress suites cover 1,456 standard Air Hockey scenarios, 1,560 standard Sumo scenarios, 1,200 Family Mode scenarios per solver, and 3,600 two-paddle Air Hockey pursuit scenarios. The pursuit scripts deliberately force puck contention. Their recovery count does not estimate a human-player recovery rate.
+- Existing AI checks cover the seeded benchmarks, 4,520 oracle-checked Hard Tic Tac Toe decisions, 9,040 Super Help hints and the exclusive 45-second solo Fishing cutoff. Tournament checks include 30 configuration combinations, 157 scenarios in total, and live production scenes for all six games with verified mock ownership.
+- The separate recovery probe used seven phases across six forced macOS process exits. It used a deliberately truncated temporary file. It did not interrupt the production rename operation.
+- The captured screens are from the running Godot macOS app at simulated mobile sizes. Images of simulated purchases are marked Mock store. [V0.9A gallery](screenshots/v0.9a/)
+
+### Physical iPhone and iPad checks for the native integration
+
+These checks are pending for V0.9A. Mark device outcomes only after observing the relevant signed build.
+
+| ID | Check |
+| --- | --- |
+| 01 | Open a clean installation offline. Confirm that no purchase prompt appears and that the four free games and all three Free Quick Cup modes work without a connection. |
+| 02 | Test a small iPhone and an iPad in portrait. Confirm safe-area margins, scrolling, large controls, the numeric keyboard, and VoiceOver focus and announcements through gate, paywall and dismissal. |
+| 03 | Tap each locked game and both locked cups. Cancel or enter a wrong answer, then try again after the retry delay. Background the app while the prompt or paywall is open. Confirm each return requires a new protected entry. |
+| 04 | Check Apple's price for two storefront locales. Use Apple’s purchase confirmation for a successful purchase, a cancellation and an Ask to Buy or pending case. Confirm only a verified transaction removes the locks. |
+| 05 | Restore on another installation and verify offline access across a force-quit and relaunch after ownership has been verified. Test unavailable product information and an account with no purchases to restore. |
+| 06 | Upgrade during a saved Quick Cup. Verify its original order, completed results and next game, and confirm a newly created Quick Cup can draw from all six games. |
+| 07 | Revoke ownership during a premium match. Finish that match and verify no duplicate result. Verify premium replay and the next protected cup game are blocked, save data is preserved, restore can recover the original cup, and abandonment requires explicit confirmation. |
+| 08 | Launch a signed Release build with the debug flag where test instrumentation permits. Verify no mock UI, price or ownership can be enabled. |
+
+## V0.9C independent release review
+
+The V0.9C independent review recorded **CONDITIONAL PASS** while physical Apple Sandbox acceptance was pending. The stable checkpoint below supersedes that review status. [App Store Connect setup and device steps](APP_STORE_CONNECT_IAP.md)
+
+| Validation | Result |
+| --- | --- |
+| V0.9B baseline | 1,196 passed with zero failures in headless and native macOS Godot. All 1,180 V0.9A checks were preserved. |
+| V0.9C Godot regression | 1,201 passed, zero failures in headless and native macOS. Five regression checks cover malformed price, expiration, a stale revocation while pending, and stale tournament actions. |
+| Native policy and ABI | Six Swift policy checks passed. A separate macOS process exercised the real GDExtension method dispatch and UTF-8 return with a test transport. |
+| Startup, physics and AI | Headless import and 120-frame startup passed. All 1,456 standard Air Hockey, 1,560 standard Sumo, 1,200 Family Mode per solver and 3,600 pursuit scenarios passed. Seeded AI results matched the baseline. All 4,520 Hard Tic Tac Toe decisions and 9,040 Super Help hints passed. The solo Fishing cutoff remained exclusive at 45 seconds. |
+| Tournament and recovery | All 30 configurations and 157 scenarios passed. Production scene integration covered all six games. Seven recovery phases passed across six forced macOS exits. The probe deliberately truncated a temporary save and did not interrupt the production rename operation. |
+| Xcode exports | Xcode 26.6 compiled and linked fresh unsigned arm64 Debug and Release builds. The Release app linked StoreKit and included the native extension. Godot excluded the mock, test harness, native test configuration and editor stub. The app icon matched the 1024-pixel master. The built plist retained iOS 15.0, portrait, and the iPhone and iPad families. |
+| Desktop graphical QA | The reviewed gate, play options, unavailable state and mock grant were captured in Godot. [Gallery](screenshots/v0.9c/) |
+| Xcode-local StoreKit | The Debug and Release XCTest scenarios each passed on an iOS 18.4 iPhone 16 Pro Max simulator. Debug loaded the product, applied a verified local grant, finished the transaction, then returned to Free Edition after verified refund. Release rejected a verified Xcode-local transaction. Apple's live storefront and App Store Connect were outside these tests. |
+
+The App Store Connect product, live localized prices, real payment confirmation, physical offline relaunch, Ask to Buy, Family Sharing, TestFlight and production App Store purchase behavior all require device or distribution acceptance. The temporary XCTest host emitted Godot cleanup errors after the tests passed. The same errors reproduced in a V0.8 control build that has no StoreKit bridge. At the independent review, signed physical-device lifecycle acceptance was still pending. The target Australian price remains AUD 2.99. Kids Category review and iOS VoiceOver acceptance remain open.
+
+## V0.9 Home card order
+
+On physical iPhone and iPad, verify Home reads Tap Battle, Air Hockey, Tic Tac Toe, Fishing Battle, Reaction Battle, then Sumo Battle. In the two-column layout, verify pairs are Tap Battle and Air Hockey, Tic Tac Toe and Fishing Battle, then Reaction Battle and Sumo Battle. Follow the cards with VoiceOver in reading order. Confirm the final two cards open the grown-up gate in Free Edition. After a verified Sandbox unlock, confirm their locks disappear and all six cards stay in place. Reopen Home and confirm the order persists.
+
+Nine targeted checks bring the suite to 1,210 checks with zero failures in both headless and native macOS Godot. The desktop checks cover visual order, keyboard focus in both directions, lock and accessibility labels, correct game routes, and an in-place mock unlock. The tournament checks cover the ordered eligible pools, seeded Free Quick Cup selection, and preservation of a saved cup during upgrade. The six Swift policy checks, headless import and 120-frame startup also passed. At the time of the Home ordering review, physical Apple Sandbox acceptance was pending. [Home layout captures](screenshots/v0.9-home-order/)
+
+## V0.9 stable release checkpoint
+
+**Release readiness: PASS.** The user confirmed the three results below. No separate item-level report, device model, OS version, storefront, or device logs were supplied.
+
+| User-reported physical acceptance | Result |
+| --- | --- |
+| Verified Apple Sandbox purchase of Full Game | PASS |
+| Fully offline cold launch retained the purchased entitlement | PASS |
+| Offline entitlement checklist | 12 of 12 passed, reported in aggregate |
+
+The reported device was physical. Separate iPhone and iPad outcomes, Home VoiceOver, cross-device restore, restore after reinstall, isolation of an unpurchased account, pending purchases, Sandbox refund and revocation, Family Sharing, TestFlight, and production purchases remain unconfirmed. Xcode-local simulator results are recorded separately. [Procedures for remaining device cases](APP_STORE_CONNECT_IAP.md)
+
+| Checkpoint validation | Result |
+| --- | --- |
+| Godot 4.7.2 | All 1,210 checks passed with zero failures in each of the headless and native macOS runs, including nine Home order checks. Headless import and 120-frame startup passed. |
+| Physics and AI | 1,456 standard Air Hockey, 1,560 standard Sumo, 1,200 Family Mode scenarios per solver, and 3,600 Air Hockey pursuit scenarios passed. Seeded AI results matched the baseline. All 4,520 Hard Tic Tac Toe decisions and 9,040 Super Help hints passed. |
+| Tournament and persistence | All 30 configurations and 157 orchestration scenarios passed. Seven recovery phases passed across six forced process exits. The recovery probe did not interrupt the production rename operation. |
+| Swift and StoreKit | All six Swift policy checks and the GDExtension dispatch and UTF-8 smoke test passed. The Xcode-local Debug scenario delivered and finished a verified purchase and removed the entitlement after refund. The Release scenario rejected a verified Xcode-local transaction. |
+| iOS exports | Fresh unsigned arm64 Debug and Release builds compiled and linked. Verified version 0.9.0, iOS 15.0, iPhone and iPad portrait support, the app icon, and the existing bundle and signing settings. Release excludes development purchase tooling and local StoreKit configuration. |
+
+The brief reports core Sandbox purchase and offline access passing. The remaining device scenarios are carried forward for App Store release preparation with Kids Category and App Review considerations. Offline refund and Apple Account change detection depend on StoreKit's available entitlement information. The XCTest teardown errors also reproduced in the V0.8 control build. Historical performance measurements were made on desktop, and unsigned bundle sizes describe local artifacts. [Performance report](PERFORMANCE_REPORT.md)

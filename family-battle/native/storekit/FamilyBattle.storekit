@@ -1,0 +1,34 @@
+{
+  "identifier" : "fb-full-game-local-testing",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "1369027814",
+      "localizations" : [
+        {
+          "description" : "Unlock two more games, bigger cups and the full Quick Cup pool.",
+          "displayName" : "Unlock Full Game",
+          "locale" : "en_AU"
+        },
+        {
+          "description" : "Unlock two more games, bigger cups and the full Quick Cup pool.",
+          "displayName" : "Unlock Full Game",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.roger.familybattle.fullgame",
+      "referenceName" : "Family Battle Full Game",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_AU",
+    "_storefront" : "AUS",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

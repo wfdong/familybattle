@@ -3,6 +3,9 @@ extends MenuPage
 var _random := RandomNumberGenerator.new()
 var _controls: VBoxContainer
 var _error: Label
+var _resume_locked: Button
+var _unlock_locked: Button
+var _restore_locked: Button
 
 
 func _ready() -> void:
@@ -17,6 +20,8 @@ func _ready() -> void:
 			_build_standings()
 		SceneRouter.CupPage.FINAL:
 			_build_final()
+		SceneRouter.CupPage.LOCKED:
+			_build_locked()
 
 
 func _build_setup() -> void:
@@ -26,6 +31,7 @@ func _build_setup() -> void:
 	_controls.add_theme_constant_override("separation", 14)
 	body.add_child(_controls)
 	_setup_choices()
+	PurchaseManager.entitlement_updated.connect(func() -> void: _refresh_choices.call_deferred(&""))
 	_add_error()
 	_action("Preview Games", _preview_games, &"PreviewGames")
 	add_menu_button()
@@ -36,7 +42,7 @@ func _setup_choices() -> void:
 		_controls.remove_child(child)
 		child.queue_free()
 	_choices("Cup Length", ["Quick Cup · 3", "Family Cup · 5", "Grand Cup · 6"], int(SceneRouter.cup_type),
-		func(index: int) -> void: SceneRouter.cup_type = index as TournamentConfig.Cup)
+		func(index: int) -> void: SceneRouter.cup_type = index as TournamentConfig.Cup, true)
 	_choices("Gameplay Mode", TournamentConfig.MODE_TITLES, int(SceneRouter.cup_mode),
 		func(index: int) -> void: SceneRouter.cup_mode = index as GameMode.Kind)
 	if SceneRouter.cup_mode == GameMode.Kind.SINGLE_PLAYER:
@@ -49,7 +55,7 @@ func _setup_choices() -> void:
 			func(index: int) -> void: SceneRouter.cup_help = index as FamilyModeConfig.Level)
 
 
-func _choices(title: String, options: Array, selected: int, choose: Callable) -> void:
+func _choices(title: String, options: Array, selected: int, choose: Callable, cups := false) -> void:
 	var group_title := BattleUI.display(title, 25)
 	group_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_controls.add_child(group_title)
@@ -58,17 +64,31 @@ func _choices(title: String, options: Array, selected: int, choose: Callable) ->
 	_controls.add_child(row)
 	var group := ButtonGroup.new()
 	for index in options.size():
+		var locked := cups and not PurchaseManager.can_access_cup(index)
 		var caption: String = options[index]
-		var button := BattleUI.button(caption, _choose.bind(choose, index), &"QuietButton")
+		var action := SceneRouter.request_purchase.bind(false, "%s is part of Full Game." % TournamentConfig.TITLES[index]) \
+			if locked else _choose.bind(choose, index)
+		var button := BattleUI.button(caption, action, &"QuietButton")
 		button.name = StringName(title.replace(" ", "").replace("?", "") + str(index))
-		button.toggle_mode = true
-		button.button_group = group
-		button.set_pressed_no_signal(index == selected)
+		if not locked:
+			button.toggle_mode = true
+			button.button_group = group
+			button.set_pressed_no_signal(index == selected)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 22)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.accessibility_name = caption
-		if index == selected:
+		if locked:
+			button.text = caption + "\nFull Game"
+			var lock := GameIcon.new(&"lock", 25)
+			button.add_child(lock)
+			lock.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			lock.offset_left = -28
+			lock.offset_top = 2
+			lock.offset_right = -3
+			lock.offset_bottom = 27
+			button.accessibility_name = caption + ", Full Game required"
+		elif index == selected:
 			button.text = "✓ " + caption
 		row.add_child(button)
 		BattleUI.motion_button(button)
@@ -82,6 +102,8 @@ func _choose(choose: Callable, index: int) -> void:
 
 
 func _refresh_choices(focused_name: StringName) -> void:
+	if not is_inside_tree():
+		return
 	_setup_choices()
 	if focused_name != &"":
 		var replacement := _controls.find_child(focused_name, true, false) as Button
@@ -99,7 +121,12 @@ func _config() -> TournamentConfig:
 
 
 func _preview_games() -> void:
-	var games := TournamentConfig.sequence(_config(), AppState.registry, _random)
+	if not SceneRouter.can_submit_cup_action(self):
+		return
+	if not PurchaseManager.can_access_cup(SceneRouter.cup_type):
+		SceneRouter.request_purchase(false, "This cup is part of Full Game.")
+		return
+	var games := PurchaseManager.tournament_sequence(_config(), AppState.registry, _random)
 	if games.is_empty():
 		_show_error("There aren’t enough games available for this cup.")
 		return
@@ -128,7 +155,12 @@ func _render_preview() -> void:
 
 
 func _reshuffle() -> void:
-	var games := TournamentConfig.sequence(_config(), AppState.registry, _random)
+	if not SceneRouter.can_submit_cup_action(self):
+		return
+	if not PurchaseManager.can_access_cup(SceneRouter.cup_type):
+		SceneRouter.request_purchase(false, "This cup is part of Full Game.")
+		return
+	var games := PurchaseManager.tournament_sequence(_config(), AppState.registry, _random)
 	if games.is_empty():
 		_show_error("There aren’t enough games available for this cup.")
 		return
@@ -138,7 +170,13 @@ func _reshuffle() -> void:
 
 
 func _start() -> void:
-	if TournamentManager.start(_config(), SceneRouter.cup_preview) != OK:
+	if not SceneRouter.can_submit_cup_action(self):
+		return
+	var error := TournamentManager.start(_config(), SceneRouter.cup_preview)
+	if error == ERR_UNAUTHORIZED:
+		SceneRouter.request_purchase(false, "This cup or game sequence requires Full Game.")
+		return
+	if error != OK:
 		_show_error("Couldn’t start the cup. Check device storage and try again.")
 		return
 	if SceneRouter.launch_tournament_game() != OK:
@@ -173,6 +211,28 @@ func _build_standings() -> void:
 		_show_error("Couldn’t open the next game. Check device storage and try again.")
 	_action("Restart Current Game" if interrupted else "Next Game", _next, &"NextGame")
 	_action("Exit Tournament", SceneRouter.confirm_tournament_exit, &"ExitTournament", &"QuietButton")
+
+
+func _build_locked() -> void:
+	var cup := TournamentManager.active
+	body.add_child(GameIcon.new(&"lock", 92))
+	add_heading("Full Game required", "Your %s is saved with its completed games." % TournamentConfig.TITLES[cup.config.cup])
+	_summary(cup)
+	_history(cup)
+	_resume_locked = _action("Resume Tournament", SceneRouter.open_tournament, &"ResumeUnlockedCup")
+	_unlock_locked = _action(FullGameProduct.DISPLAY_NAME, SceneRouter.request_purchase, &"UnlockSavedCup")
+	_restore_locked = _action("Restore Purchases", SceneRouter.request_purchase.bind(true), &"RestoreSavedCup", &"QuietButton")
+	_action("Leave or End Tournament", SceneRouter.confirm_tournament_exit, &"ExitTournament", &"QuietButton")
+	add_menu_button()
+	PurchaseManager.entitlement_updated.connect(_refresh_locked)
+	_refresh_locked()
+
+
+func _refresh_locked() -> void:
+	var allowed := PurchaseManager.can_resume_tournament(TournamentManager.active)
+	_resume_locked.visible = allowed
+	_unlock_locked.visible = not allowed
+	_restore_locked.visible = not allowed
 
 
 func _build_final() -> void:
@@ -277,23 +337,33 @@ func _show_error(message: String) -> void:
 	_error.show()
 
 
-func _action(caption: String, callback: Callable, id: StringName, style := &"CoralButton") -> void:
+func _action(caption: String, callback: Callable, id: StringName, style := &"CoralButton") -> Button:
 	var button := BattleUI.button(caption, callback, style)
 	button.name = id
 	body.add_child(button)
 	BattleUI.motion_button(button)
+	return button
 
 
 func _next() -> void:
-	if SceneRouter.launch_tournament_game() != OK and is_inside_tree():
+	var error := SceneRouter.launch_tournament_game()
+	if error == ERR_UNAUTHORIZED:
+		SceneRouter.show_tournament(SceneRouter.CupPage.LOCKED)
+	elif error != OK and error != ERR_BUSY and is_inside_tree():
 		_show_error("Couldn’t open the next game. Check device storage and try again.")
 
 
 func _replay() -> void:
+	if not SceneRouter.can_submit_cup_action(self):
+		return
 	var cup := TournamentManager.active
 	if cup == null:
 		return
-	if TournamentManager.start(cup.config, cup.games()) != OK:
+	var error := TournamentManager.start(cup.config, cup.games())
+	if error == ERR_UNAUTHORIZED:
+		SceneRouter.request_purchase(false, "Unlock Full Game to replay this tournament.")
+		return
+	if error != OK:
 		_show_error("Couldn’t save a fresh cup. Check device storage and try again.")
 		return
 	SceneRouter.show_tournament(SceneRouter.CupPage.STANDINGS)

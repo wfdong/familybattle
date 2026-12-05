@@ -1,5 +1,13 @@
 # Product requirements
 
+## Current commercial model · V0.9A
+
+- Tap Battle, Air Hockey, Tic Tac Toe and Fishing Battle are permanently free and unlimited. Every accessible game includes 1 Player with Easy, Normal and Hard, same-device 2 Players, and Family Mode with either player and all three assistance levels.
+- The free Quick Cup has three distinct games from the four free titles. Every mode and local progress recovery is available. Full Game adds Reaction Battle and Sumo Battle in every mode, Family Cup with five distinct games, Grand Cup with all six, and all six titles in the Quick Cup pool.
+- Full Game is one permanent non-consumable subject to verified store revocation. The Australian price target is AUD 2.99. Use the provider’s localized current price. Gameplay and cup saves remain offline. There are no play limits, ads, subscriptions, consumables, accounts or compulsory purchase prompts.
+- Show an accessible grown-up gate only in response to a commercial entry. Keep the paywall dismissible and preserve saved cups across entitlement changes. Apply confirmed revocation at the next navigation boundary once an active match can finish.
+- The sections below record the requirements of earlier milestones. [Monetisation policy](MONETISATION.md)
+
 ## V0.1
 
 Family Battle gives two people on the same device a short, offline game they can start and replay without setup. The default experience is portrait on an iPhone or iPad, with an Android-compatible project design.

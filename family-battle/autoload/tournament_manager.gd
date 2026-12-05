@@ -25,6 +25,10 @@ func start(config: TournamentConfig, games: PackedStringArray) -> Error:
 	if has_unfinished() or recovery_issue or _pending != null:
 		return ERR_ALREADY_IN_USE
 	var candidate := TournamentSession.fresh(config, games, AppState.registry)
+	if candidate == null:
+		return ERR_INVALID_DATA
+	if not PurchaseManager.can_resume_tournament(candidate):
+		return ERR_UNAUTHORIZED
 	return _commit(candidate)
 
 
@@ -34,6 +38,8 @@ func has_unfinished() -> bool:
 
 func launch() -> GameSession:
 	if not has_unfinished() or _pending != null or _game != null or active.attempt == TournamentSession.MAX_ATTEMPT:
+		return null
+	if not PurchaseManager.can_resume_tournament(active):
 		return null
 	var payload := active.encode()
 	payload.status = TournamentSession.Status.IN_PROGRESS
